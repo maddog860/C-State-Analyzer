@@ -3,14 +3,26 @@
 **A visual macOS diagnostic utility for investigating CPU package idle behavior, power consumption, and subsystem activity on Intel systems.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-macOS-lightgrey.svg)](https://www.apple.com/macos/)
+[![Platform](https://img.shields.io/badge/platform-macOS%2013%2B-lightgrey.svg)](https://www.apple.com/macos/)
 [![Engine](https://img.shields.io/badge/engine-Python%203.8%2B%20(stdlib%20only)-blue.svg)](https://www.python.org/)
 [![Viewer](https://img.shields.io/badge/viewer-Swift%2F%20SwiftUI-blue.svg)](https://developer.apple.com/swiftui/)
-[![Tests](https://img.shields.io/badge/tests-119%20passing-brightgreen.svg)](#development-technical-references--acknowledgments)
+[![Tests](https://img.shields.io/badge/tests-120%20passing-brightgreen.svg)](#development-technical-references--acknowledgments)
 
 > C-State Analyzer brings together CPU C-state residency, package power, workload activity, graphics behavior, PCIe interrupts, storage, USB, Wi-Fi, battery information, and platform observations into a single diagnostic capture. Rather than trying to guess what is causing poor idle behavior, it helps make the relationships visible. Save a healthy capture as a reference and compare it against another run to see what changed when a system stops reaching deep package C-states or starts consuming more power at idle.
 
 **Developed by BringBackPhysicalMedia / Maddog860** with the assistance of multiple AI systems.
+
+## ⬇️ Download
+
+**[Download C-State Analyzer v0.8.0 for macOS (Intel) — precompiled release](https://github.com/maddog860/C-State-Analyzer/releases/download/C-State-Analyzer/CState_Analyzer_V0_8_0.release.zip)**
+
+Unzip, then open `C-State Analyzer Viewer.app`. macOS 13 or newer, Intel Mac. The app is ad-hoc signed locally; if Gatekeeper complains, right-click → Open. More releases: **[Releases page](https://github.com/maddog860/C-State-Analyzer/releases)**.
+
+## What's new in v0.8.0
+
+- **Ventura fix** — on macOS 13, partial package C-state sets are exported instead of showing all `n/a`
+- **GUI bridge update** — GUI captures include an `nvme_trace` diagnostic field to investigate NVMe interrupt plots on Sequoia (plain IRQ counts/rates only, no sensitive data)
+- Version 0.8.0, build 92
 
 ## Contents
 
@@ -97,14 +109,14 @@ One particularly useful test: keep hardware and OS constant, change a driver, an
 
 ## Building the Viewer
 
-Built from source on macOS 13+ (Command Line Tools or Xcode required):
+Prefer the precompiled release above; to build from source, macOS 13+ with Command Line Tools or Xcode is required:
 
 ```sh
 ./viewer/build_viewer.sh
-open "viewer/C-State Analyzer Viewer.app"
+open \"viewer/C-State Analyzer Viewer.app\"
 ```
 
-The build script compiles the Swift viewer, bundles the Python engine, and ad-hoc signs the app locally. Nothing is installed globally and no administrator privileges are needed. No precompiled binary is distributed — build it yourself.
+The build script compiles the Swift viewer, bundles the Python engine, and ad-hoc signs the app locally. Nothing is installed globally and no administrator privileges are needed.
 
 **Terminal edition:**
 
@@ -128,20 +140,24 @@ The analyzer collects only what's relevant to power/subsystem diagnostics — no
 
 Developed with AI assistance alongside human-directed research, hardware testing, and iterative refinement. Technical foundations include Apple's native diagnostic utilities and IOKit, Intel processor documentation (C-states, RAPL, power management), ACPI/PCIe specifications (ASPM), Python (stdlib-only engine), and Swift/SwiftUI (native viewer).
 
-- **119 automated Python tests** cover parsing, malformed/incomplete data, privacy filtering, comparison logic, and safe report handling
+- **120 automated Python tests** cover parsing, malformed/incomplete data, privacy filtering, comparison logic, and safe report handling
 - Sentry was used externally during development only — not bundled, not required
 - Independent AI-assisted source review covered privilege boundaries, diagnostic accuracy, privacy, and error handling
 
 ## Project Status
 
-An experimental diagnostic project for research, troubleshooting, and learning — already capable of useful repeatable measurements, but more hardware/driver testing is encouraged. Bug reports, unusual captures, and validation results are welcome.
+An experimental diagnostic project for research, troubleshooting, and learning — already capable of useful repeatable measurements, but more hardware and driver testing is encouraged. Bug reports, unusual captures, and validation results are welcome.
 
 > C-State Analyzer is not a replacement for macOS power-management tools. It exists to bring several useful signals together so they're easier to see, compare, and reason about.
 
 ---
 
 <details>
-<summary><b>Full version history (V0.7.9 and earlier)</b></summary>
+<summary><b>Full version history (V0.8.0 and earlier)</b></summary>
+
+### V0.8.0 (build 92)
+
+Ventura (macOS 13) partial package C-state export fix — C-state activity displays again on Ventura. GUI bridge adds an `nvme_trace` diagnostic field for investigating NVMe interrupt plots on Sequoia. Version 0.8.0, build 92.
 
 ### V0.7.9 — diagnostic signature library (build 91)
 
