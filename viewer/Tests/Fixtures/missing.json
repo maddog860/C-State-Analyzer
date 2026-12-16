@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "analyzer_version": "0.7.1",
+  "host": {
+    "os_version": "14.8.9",
+    "os_build": "synthetic",
+    "cpu_model": "Synthetic Intel CPU",
+    "physical_cores": 4,
+    "logical_cpus": 8
+  },
+  "capture": {
+    "start_utc": "test",
+    "end_utc": "test",
+    "mode": "standard"
+  },
+  "summary": {
+    "mean_package_power_w": 2.51,
+    "package_power_mean_method": "time-weighted",
+    "cpu_activity_percent": null,
+    "diagnostic_status": "Indeterminate \u2014 no low-CPU interval",
+    "notes": [
+      "Workload may prevent package idle; allow system to settle and repeat.",
+      "1/1 complete intervals report all package idle states zero (0 screened low CPU activity). Reported zeros alone do not establish a fault."
+    ]
+  },
+  "intervals": [
+    {
+      "index": 1,
+      "seconds": 10.0,
+      "cpu_ms_per_s": null,
+      "cpu_activity_percent": null,
+      "cpu_screen": "unclassified",
+      "mean_core_c7_percent": 95.0,
+      "core_c7_overlap_lower_bound_percent": 79.98000000000002,
+      "package_residency_percent": {
+        "c2": 0.0,
+        "c3": 0.0,
+        "c6": 0.0,
+        "c7": 0.0,
+        "c8": 0.0,
+        "c9": 0.0,
+        "c10": 0.0
+      },
+      "package_power_w": 2.51,
+      "duplicate": false
+    }
+  ],
+  "workload": {
+    "usable_intervals": 0,
+    "eligible_group_intervals": 0,
+    "intervals": [
+      {
+        "index": 1,
+        "all_tasks_cpu_ms_per_s": null,
+        "interrupt_wakeups_per_s": null,
+        "package_idle_wakeups_per_s": null,
+        "kernel_cpu_ms_per_s": null,
+        "other_task_cpu_ms_per_s": null,
+        "kernel_package_idle_wakeups_per_s": null,
+        "group_cpu_ms_per_s": null,
+        "detail_reason": "task summary unavailable",
+        "rejected_detail_rows": null
+      }
+    ],
+    "means": {
+      "all_tasks_cpu_ms_per_s": {
+        "value": null,
+        "method": "unavailable",
+        "interval_count": 0
+      },
+      "interrupt_wakeups_per_s": {
+        "value": null,
+        "method": "unavailable",
+        "interval_count": 0
+      },
+      "package_idle_wakeups_per_s": {
+        "value": null,
+        "method": "unavailable",
+        "interval_count": 0
+      },
+      "kernel_cpu_ms_per_s": {
+        "value": null,
+        "method": "unavailable",
+        "interval_count": 0
+      },
+      "other_task_cpu_ms_per_s": {
+        "value": null,
+        "method": "unavailable",
+        "interval_count": 0
+      },
+      "kernel_package_idle_wakeups_per_s": {
+        "value": null,
+        "method": "unavailable",
+        "interval_count": 0
+      }
+    },
+    "group_means_when_listed": {},
+    "notes": [
+      "Task wakeups are attribution metrics, not physical package transitions.",
+      "Group means are conditional on valid intervals where listed. Group wakeup sums are omitted.",
+      "CPU activity screening is heuristic. Other-task CPU is not user-mode CPU."
+    ]
+  },
+  "graphics": {
+    "intervals": [
+      {
+        "index": 1,
+        "gpu_active_percent": null,
+        "gpu_dc6_percent": null
+      }
+    ],
+    "notes": [
+      "GPU Active is not render utilization. GPU DC6 is not RC6. Values are as reported."
+    ]
+  },
+  "platform": {
+    "requested": false,
+    "capture_synchronized": false,
+    "xcpm": null,
+    "latency_properties": null,
+    "driver_power_states": null,
+    "pmc": {
+      "AppleIntelPCHPMC": null,
+      "AppleACPIPMC": null
+    },
+    "selected_loaded_drivers": null,
+    "notes": [
+      "Post-capture snapshot; not synchronized to sampling intervals.",
+      "Policy/status values are not hardware package limits or measured PCIe latency.",
+      "Driver states are not PCI D-states. Repeated rows are not distinct devices."
+    ]
+  },
+  "interrupts": {
+    "requested": false,
+    "mapping_status": "Not collected in standard mode; choose advanced diagnostics.",
+    "valid_intervals": 1,
+    "series": [],
+    "notes": [
+      "Missing interrupt observations are not zero.",
+      "Registry matches are not causal evidence."
+    ]
+  },
+  "battery": null
+}

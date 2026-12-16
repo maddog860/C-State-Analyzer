@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "analyzer_version": "0.7.1",
+  "host": {
+    "os_version": "14.8.9",
+    "os_build": "synthetic",
+    "cpu_model": "Synthetic Intel CPU",
+    "physical_cores": 4,
+    "logical_cpus": 8
+  },
+  "capture": {
+    "start_utc": "test",
+    "end_utc": "test",
+    "mode": "advanced"
+  },
+  "summary": {
+    "mean_package_power_w": 2.51,
+    "package_power_mean_method": "time-weighted",
+    "cpu_activity_percent": 2.5,
+    "diagnostic_status": "Warning \u2014 single-interval observation",
+    "notes": [
+      "1 quiet interval(s) with C7 overlap bound >=70% and zero reported package residency. Check counter validity and platform constraints; cause unresolved.",
+      "1/1 complete intervals report all package idle states zero (1 screened low CPU activity). Reported zeros alone do not establish a fault."
+    ]
+  },
+  "intervals": [
+    {
+      "index": 1,
+      "seconds": 10.0,
+      "cpu_ms_per_s": 200.0,
+      "cpu_activity_percent": 2.5,
+      "cpu_screen": "low CPU activity",
+      "mean_core_c7_percent": 95.0,
+      "core_c7_overlap_lower_bound_percent": 79.98000000000002,
+      "package_residency_percent": {
+        "c2": 0.0,
+        "c3": 0.0,
+        "c6": 0.0,
+        "c7": 0.0,
+        "c8": 0.0,
+        "c9": 0.0,
+        "c10": 0.0
+      },
+      "package_power_w": 2.51,
+      "duplicate": false
+    },
+    {
+      "index": 2,
+      "seconds": 10.0,
+      "cpu_ms_per_s": null,
+      "cpu_activity_percent": null,
+      "cpu_screen": "unclassified",
+      "mean_core_c7_percent": null,
+      "core_c7_overlap_lower_bound_percent": null,
+      "package_residency_percent": {
+        "c2": null,
+        "c3": null,
+        "c6": null,
+        "c7": null,
+        "c8": null,
+        "c9": null,
+        "c10": null
+      },
+      "package_power_w": null,
+      "duplicate": true
+    }
+  ],
+  "workload": {
+    "usable_intervals": 1,
+    "eligible_group_intervals": 1,
+    "intervals": [
+      {
+        "index": 1,
+        "all_tasks_cpu_ms_per_s": 200.0,
+        "interrupt_wakeups_per_s": 106.0,
+        "package_idle_wakeups_per_s": 83.0,
+        "kernel_cpu_ms_per_s": 50.0,
+        "other_task_cpu_ms_per_s": 150.0,
+        "kernel_package_idle_wakeups_per_s": 80.0,
+        "group_cpu_ms_per_s": {
+          "Kernel task": 50.0,
+          "Spotlight indexing": 120.0,
+          "Other tasks (names omitted)": 20.0,
+          "Exited tasks (aggregate)": 10.0
+        },
+        "detail_reason": null,
+        "rejected_detail_rows": 0
+      },
+      {
+        "index": 2,
+        "all_tasks_cpu_ms_per_s": null,
+        "interrupt_wakeups_per_s": null,
+        "package_idle_wakeups_per_s": null,
+        "kernel_cpu_ms_per_s": null,
+        "other_task_cpu_ms_per_s": null,
+        "kernel_package_idle_wakeups_per_s": null,
+        "group_cpu_ms_per_s": null,
+        "detail_reason": "task summary unavailable",
+        "rejected_detail_rows": null
+      }
+    ],
+    "means": {
+      "all_tasks_cpu_ms_per_s": {
+        "value": 200.0,
+        "method": "time-weighted",
+        "interval_count": 1
+      },
+      "interrupt_wakeups_per_s": {
+        "value": 106.0,
+        "method": "time-weighted",
+        "interval_count": 1
+      },
+      "package_idle_wakeups_per_s": {
+        "value": 83.0,
+        "method": "time-weighted",
+        "interval_count": 1
+      },
+      "kernel_cpu_ms_per_s": {
+        "value": 50.0,
+        "method": "time-weighted",
+        "interval_count": 1
+      },
+      "other_task_cpu_ms_per_s": {
+        "value": 150.0,
+        "method": "time-weighted",
+        "interval_count": 1
+      },
+      "kernel_package_idle_wakeups_per_s": {
+        "value": 80.0,
+        "method": "time-weighted",
+        "interval_count": 1
+      }
+    },
+    "group_means_when_listed": {
+      "Exited tasks (aggregate)": {
+        "value": 10.0,
+        "method": "time-weighted",
+        "interval_count": 1
+      },
+      "Kernel task": {
+        "value": 50.0,
+        "method": "time-weighted",
+        "interval_count": 1
+      },
+      "Other tasks (names omitted)": {
+        "value": 20.0,
+        "method": "time-weighted",
+        "interval_count": 1
+      },
+      "Spotlight indexing": {
+        "value": 120.0,
+        "method": "time-weighted",
+        "interval_count": 1
+      }
+    },
+    "notes": [
+      "Task wakeups are attribution metrics, not physical package transitions.",
+      "Group means are conditional on valid intervals where listed. Group wakeup sums are omitted.",
+      "CPU activity screening is heuristic. Other-task CPU is not user-mode CPU."
+    ]
+  },
+  "graphics": {
+    "intervals": [
+      {
+        "index": 1,
+        "gpu_active_percent": 100.02,
+        "gpu_dc6_percent": null
+      },
+      {
+        "index": 2,
+        "gpu_active_percent": null,
+        "gpu_dc6_percent": null
+      }
+    ],
+    "notes": [
+      "GPU Active is not render utilization. GPU DC6 is not RC6. Values are as reported."
+    ]
+  },
+  "platform": {
+    "requested": true,
+    "capture_synchronized": false,
+    "xcpm": {
+      "maxbusdelay": "4294967295"
+    },
+    "latency_properties": {
+      "IOPlatformMaxBusDelay": [
+        "18446744073709551615",
+        "0"
+      ]
+    },
+    "driver_power_states": null,
+    "pmc": {
+      "AppleIntelPCHPMC": {
+        "CurrentPowerState": "1",
+        "IntelPCH": "Yes"
+      },
+      "AppleACPIPMC": null
+    },
+    "selected_loaded_drivers": null,
+    "notes": [
+      "Post-capture snapshot; not synchronized to sampling intervals.",
+      "Policy/status values are not hardware package limits or measured PCIe latency.",
+      "Driver states are not PCI D-states. Repeated rows are not distinct devices."
+    ]
+  },
+  "interrupts": {
+    "requested": true,
+    "mapping_status": "Single MSI controller: 1 unique vectors; 0 ambiguous vectors excluded.",
+    "valid_intervals": 1,
+    "series": [
+      {
+        "vector": 112,
+        "label": "Graphics controller",
+        "intervals": [
+          {
+            "index": 1,
+            "irq_per_s": 12
+          },
+          {
+            "index": 2,
+            "irq_per_s": null
+          }
+        ],
+        "mean_when_listed": {
+          "value": 12.0,
+          "method": "time-weighted",
+          "interval_count": 1
+        },
+        "max_interval_average_per_s": 12
+      }
+    ],
+    "notes": [
+      "Missing interrupt observations are not zero.",
+      "Registry matches are not causal evidence."
+    ]
+  },
+  "battery": {
+    "start_utc": "2026-01-01T00:00:00+00:00",
+    "end_utc": "2026-01-01T00:00:01+00:00",
+    "capture_synchronized": false,
+    "telemetry_error": null,
+    "health_error": null,
+    "external_power_connected": true,
+    "charging": false,
+    "voltage_v": null,
+    "instantaneous_current_ma": 12800,
+    "average_current_ma": null,
+    "instantaneous_discharge_w": null,
+    "average_discharge_w": null,
+    "condition": null,
+    "cycle_count": null,
+    "maximum_capacity_percent": null
+  }
+}

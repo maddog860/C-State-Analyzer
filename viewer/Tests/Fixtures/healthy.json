@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "analyzer_version": "0.7.1",
+  "host": {
+    "os_version": "14.8.9",
+    "os_build": "synthetic",
+    "cpu_model": "Synthetic Intel CPU",
+    "physical_cores": 4,
+    "logical_cpus": 8
+  },
+  "capture": {
+    "start_utc": "test",
+    "end_utc": "test",
+    "mode": "standard"
+  },
+  "summary": {
+    "mean_package_power_w": 2.51,
+    "package_power_mean_method": "time-weighted",
+    "cpu_activity_percent": 2.5,
+    "diagnostic_status": "Healthy deep-idle behavior observed",
+    "notes": [
+      "2 quiet intervals report package C6 or deeper. This is not certification of all settings."
+    ]
+  },
+  "intervals": [
+    {
+      "index": 1,
+      "seconds": 10.0,
+      "cpu_ms_per_s": 200.0,
+      "cpu_activity_percent": 2.5,
+      "cpu_screen": "low CPU activity",
+      "mean_core_c7_percent": 95.0,
+      "core_c7_overlap_lower_bound_percent": 79.98000000000002,
+      "package_residency_percent": {
+        "c2": 0.0,
+        "c3": 0.0,
+        "c6": 80.0,
+        "c7": 0.0,
+        "c8": 0.0,
+        "c9": 0.0,
+        "c10": 0.0
+      },
+      "package_power_w": 2.51,
+      "duplicate": false
+    },
+    {
+      "index": 2,
+      "seconds": 10.0,
+      "cpu_ms_per_s": 200.0,
+      "cpu_activity_percent": 2.5,
+      "cpu_screen": "low CPU activity",
+      "mean_core_c7_percent": 95.0,
+      "core_c7_overlap_lower_bound_percent": 79.98000000000002,
+      "package_residency_percent": {
+        "c2": 0.0,
+        "c3": 0.0,
+        "c6": 80.0,
+        "c7": 0.0,
+        "c8": 0.0,
+        "c9": 0.0,
+        "c10": 0.0
+      },
+      "package_power_w": 2.51,
+      "duplicate": false
+    }
+  ],
+  "workload": {
+    "usable_intervals": 2,
+    "eligible_group_intervals": 2,
+    "intervals": [
+      {
+        "index": 1,
+        "all_tasks_cpu_ms_per_s": 200.0,
+        "interrupt_wakeups_per_s": 106.0,
+        "package_idle_wakeups_per_s": 83.0,
+        "kernel_cpu_ms_per_s": 50.0,
+        "other_task_cpu_ms_per_s": 150.0,
+        "kernel_package_idle_wakeups_per_s": 80.0,
+        "group_cpu_ms_per_s": {
+          "Kernel task": 50.0,
+          "Spotlight indexing": 120.0,
+          "Other tasks (names omitted)": 20.0,
+          "Exited tasks (aggregate)": 10.0
+        },
+        "detail_reason": null,
+        "rejected_detail_rows": 0
+      },
+      {
+        "index": 2,
+        "all_tasks_cpu_ms_per_s": 200.0,
+        "interrupt_wakeups_per_s": 106.0,
+        "package_idle_wakeups_per_s": 83.0,
+        "kernel_cpu_ms_per_s": 50.0,
+        "other_task_cpu_ms_per_s": 150.0,
+        "kernel_package_idle_wakeups_per_s": 80.0,
+        "group_cpu_ms_per_s": {
+          "Kernel task": 50.0,
+          "Spotlight indexing": 120.0,
+          "Other tasks (names omitted)": 20.0,
+          "Exited tasks (aggregate)": 10.0
+        },
+        "detail_reason": null,
+        "rejected_detail_rows": 0
+      }
+    ],
+    "means": {
+      "all_tasks_cpu_ms_per_s": {
+        "value": 200.0,
+        "method": "time-weighted",
+        "interval_count": 2
+      },
+      "interrupt_wakeups_per_s": {
+        "value": 106.0,
+        "method": "time-weighted",
+        "interval_count": 2
+      },
+      "package_idle_wakeups_per_s": {
+        "value": 83.0,
+        "method": "time-weighted",
+        "interval_count": 2
+      },
+      "kernel_cpu_ms_per_s": {
+        "value": 50.0,
+        "method": "time-weighted",
+        "interval_count": 2
+      },
+      "other_task_cpu_ms_per_s": {
+        "value": 150.0,
+        "method": "time-weighted",
+        "interval_count": 2
+      },
+      "kernel_package_idle_wakeups_per_s": {
+        "value": 80.0,
+        "method": "time-weighted",
+        "interval_count": 2
+      }
+    },
+    "group_means_when_listed": {
+      "Exited tasks (aggregate)": {
+        "value": 10.0,
+        "method": "time-weighted",
+        "interval_count": 2
+      },
+      "Kernel task": {
+        "value": 50.0,
+        "method": "time-weighted",
+        "interval_count": 2
+      },
+      "Other tasks (names omitted)": {
+        "value": 20.0,
+        "method": "time-weighted",
+        "interval_count": 2
+      },
+      "Spotlight indexing": {
+        "value": 120.0,
+        "method": "time-weighted",
+        "interval_count": 2
+      }
+    },
+    "notes": [
+      "Task wakeups are attribution metrics, not physical package transitions.",
+      "Group means are conditional on valid intervals where listed. Group wakeup sums are omitted.",
+      "CPU activity screening is heuristic. Other-task CPU is not user-mode CPU."
+    ]
+  },
+  "graphics": {
+    "intervals": [
+      {
+        "index": 1,
+        "gpu_active_percent": null,
+        "gpu_dc6_percent": null
+      },
+      {
+        "index": 2,
+        "gpu_active_percent": null,
+        "gpu_dc6_percent": null
+      }
+    ],
+    "notes": [
+      "GPU Active is not render utilization. GPU DC6 is not RC6. Values are as reported."
+    ]
+  },
+  "platform": {
+    "requested": false,
+    "capture_synchronized": false,
+    "xcpm": null,
+    "latency_properties": null,
+    "driver_power_states": null,
+    "pmc": {
+      "AppleIntelPCHPMC": null,
+      "AppleACPIPMC": null
+    },
+    "selected_loaded_drivers": null,
+    "notes": [
+      "Post-capture snapshot; not synchronized to sampling intervals.",
+      "Policy/status values are not hardware package limits or measured PCIe latency.",
+      "Driver states are not PCI D-states. Repeated rows are not distinct devices."
+    ]
+  },
+  "interrupts": {
+    "requested": false,
+    "mapping_status": "Not collected in standard mode; choose advanced diagnostics.",
+    "valid_intervals": 2,
+    "series": [],
+    "notes": [
+      "Missing interrupt observations are not zero.",
+      "Registry matches are not causal evidence."
+    ]
+  },
+  "battery": null
+}
