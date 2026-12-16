@@ -1,113 +1,166 @@
-# C-State Analyzer — V0.7.9 diagnostic signature library
-- Build 91 adds **Save Diagnostic Report…**: a self-contained HTML export that mirrors the expanded viewer layout, including inline graphs and loaded A/B comparison data.
+# ⚡ C-State Analyzer
 
-V0.7.9 build 91 — **combined PCIe activity graph + descriptive About panel**. The standalone Wi-Fi IRQ graph is replaced by a four-role graph inside the existing PCIe interrupts section: Wi-Fi, Graphics, NVMe and USB. Each role has its own clearly keyed line color and uses the existing per-interval mapped MSI observations. Missing samples remain gaps, and roles with multiple or ambiguous controller mappings are not silently combined. The detailed PCIe interrupt rows remain directly below the graph. A/B comparison uses the same graph inside the PCIe comparison block with one shared IRQ/s scale across both captures. No new sampler behavior or device-watt inference is introduced.
+**A visual macOS diagnostic utility for investigating CPU package idle behavior, power consumption, and subsystem activity on Intel systems.**
 
-Advanced platform diagnostics also perform one bounded, post-capture `AirPort_BrcmNIC` IORegistry snapshot and export only allowlisted Broadcom fields: PCI ID, fixed driver identifier, current/maximum driver power state, CapabilityFlags and TruePowerOff. On the validated Ventura host this reports `14e4:43a0` and driver state `2/2`. The snapshot is explicitly not synchronized to the ten-second capture intervals and is not converted to watts. No MAC address, firmware string, raw registry dump or arbitrary device name is exported. Schema remains 1 through an additive optional `platform.broadcom_wifi` object. The powermetrics command, detached GUI authorization/FIFO sampler, diagnosis thresholds, signature rules and background behavior are unchanged.
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-macOS-lightgrey.svg)](https://www.apple.com/macos/)
+[![Engine](https://img.shields.io/badge/engine-Python%203.8%2B%20(stdlib%20only)-blue.svg)](https://www.python.org/)
+[![Viewer](https://img.shields.io/badge/viewer-Swift%2F%20SwiftUI-blue.svg)](https://developer.apple.com/swiftui/)
+[![Tests](https://img.shields.io/badge/tests-119%20passing-brightgreen.svg)](#development-technical-references--acknowledgments)
 
+> C-State Analyzer brings together CPU C-state residency, package power, workload activity, graphics behavior, PCIe interrupts, storage, USB, Wi-Fi, battery information, and platform observations into a single diagnostic capture. Rather than trying to guess what is causing poor idle behavior, it helps make the relationships visible. Save a healthy capture as a reference and compare it against another run to see what changed when a system stops reaching deep package C-states or starts consuming more power at idle.
 
-V0.7.8 build 84 — **Save JSON…**. After a live capture or import, click Save JSON (or Command-S) to choose a new JSON file using the native macOS save panel. The full current schema-1 payload is retained, including unrendered fields such as advanced workload/interrupt intervals and additive unknown keys. Imported files and unmodified live results export byte-for-byte. Attaching a battery reading to a live capture updates the full JSON object, which is reserialized (formatting and numeric representations may differ); no new measurements or diagnosis are performed. Standalone local battery readings are not attached or exported. The reference remains unchanged. Export is explicit, creates a new file with mode 0600 on filesystems supporting POSIX permissions, and refuses to replace any existing file, even if the save panel offers Replace. Save failure preserves the current capture and reference. No engine or schema changes. Byte-identical reference protection now also covers live results saved by the GUI. Report export, additional comparison graphs and in-capture cancellation are deferred.
+**Developed by BringBackPhysicalMedia / Maddog860** with the assistance of multiple AI systems.
 
-V0.7.8 build 83 — **standalone battery information and duplicate-reference protection**. Battery Information is available immediately, including while viewing an imported capture. It uses the existing on-demand battery bridge, without C-state sampling or administrator authorization. Before a live capture, or when viewing a saved capture, the local battery result is displayed separately and is never attached to imported data. After a live capture, the result updates that capture as in build 82. Failed requests retain previous results. Successful new capture/import clears any standalone reading. Selecting a byte-identical copy of the current imported JSON as the reference leaves the previous reference unchanged; if a retained reference later becomes the current capture, comparison is hidden until a different capture is selected. Duplicate detection is exact saved bytes, not filenames, hardware metadata or approximate similarity; reserialized copies are not identified. All live actions and import/reference changes are disabled during a GUI job. No engine or schema changes; saving and cancellation remain deferred.
+## Contents
 
-V0.7.8 build 82 — **on-demand GUI battery information**. After a successful live standard or advanced capture, click Battery Information. The existing ordinary-user battery module queries ioreg and system_profiler once, with their existing 10- and 20-second timeouts. No authorization or new C-state sampler is needed. The bridge sends only the filtered independent battery object. Partial data retains explicit missing values; a completely unavailable snapshot or bridge failure retains the previous capture and battery snapshot. Successful readings update only the live current capture’s battery section and scroll to it; the reference is unchanged. Imported captures cannot be assigned local readings, and a new successful capture clears the snapshot. All three live buttons share the app-wide busy state. No automatic battery collection, new sampling mechanism, schema change or background service. GUI saving and cancellation remain deferred.
+- [What It Does](#what-it-does)
+- [Visual Diagnostics](#visual-diagnostics)
+- [Capture Comparison](#capture-comparison)
+- [Diagnostic Reports](#diagnostic-reports)
+- [Standard vs Advanced Diagnostics](#standard-vs-advanced-diagnostics)
+- [Diagnostic Philosophy](#diagnostic-philosophy)
+- [Example Uses](#example-uses)
+- [Building the Viewer](#building-the-viewer)
+- [Saved Data](#saved-data)
+- [Platform Notes](#platform-notes)
+- [Privacy](#privacy)
+- [Development, Technical References & Acknowledgments](#development-technical-references--acknowledgments)
+- [Project Status](#project-status)
+- [Full Version History](#full-version-history)
 
-V0.7.8 build 81 — **standard and advanced GUI capture**. Run Standard Capture and Run Advanced Diagnostics invoke the bundled Python engine as the ordinary user via `/usr/bin/python3` (Apple Command Line Tools). The standard path requests three 10-second intervals; advanced requests six, then runs the existing unprivileged PCIe interrupt mapping and platform snapshots. These snapshots are not synchronized to sampling. macOS authorization uses one of two fixed AppleScript commands; only the fixed shell, native powermetrics sampler and two UTC date markers run with administrator privileges. No passwords are handled by the app, no arbitrary commands or paths are elevated, and no privileged helper is installed. The markers bracket sampling after authorization. The existing engine returns privacy-filtered JSON over a pipe; the viewer replaces the current result only after successful decoding of the requested mode and interval count, with no duplicate intervals. The reference is retained. While one GUI job is active, both capture buttons are disabled across windows. The static status avoids animated sampling overhead. Authorization can be cancelled in the system dialog; there is no in-capture cancellation button. The authorized sampling subprocess times out after 180 seconds (standard) or 210 seconds (advanced), including authorization; advanced post-capture queries have their existing individual timeouts. Stopping the bridge is not a guarantee of immediate termination of an elevated sampler. Do not start a separate CLI capture at the same time. Leave the app open until completion. Results are in memory only; GUI saving and battery collection remain deferred. The Terminal engine and schema retain existing behavior. On unsupported hosts the live request is refused. No networking or persistent monitoring.
+---
 
-V0.7.8 viewer maintenance revision (build 79): comparison context now identifies the power source during capture as unestablished, while separately displaying each capture’s available battery snapshot, reported external-power/charging status and snapshot start offset when timestamps permit. Missing or failed snapshots remain explicit. No new collection or inference; engine and signature library revision 1 are unchanged.
+## What It Does
 
-V0.7.8 introduces a bundled, offline signature library (`engine/signature_library.py`, revision 1). The existing classification and V0.7.7 comparative priorities remain unchanged. Terminal summaries, detailed and shareable reports, and structured JSON now record matched rule IDs, evidence, supporting interval indices and suggested follow-up. New viewer sections display those recorded matches without recomputing them. Older schema-1 captures still open; a missing library is explicitly distinguished from an evaluated capture with no match.
+C-State Analyzer is designed to answer questions such as:
 
-The four initial rules are:
+- Is the CPU actually reaching deep package idle states?
+- Does package power fall when CPU workload becomes quiet?
+- Are the CPU cores idle while the package remains stuck in a shallow state?
+- Is graphics activity increasing at the same time package power rises?
+- Is Wi-Fi, NVMe, USB, or another PCIe device generating unusually high interrupt activity?
+- Did a driver or hardware change alter idle behavior?
+- How does a problematic capture compare with a known-good baseline?
 
-- `idle.deep-observed`: at least two quiet intervals, every quiet interval has complete package observations and reports C6+.
-- `idle.zero-high-overlap`: all quiet intervals are complete and all-zero (at least two), no valid interval demonstrates deep package idle, and at least two quiet intervals meet the 70% C7 overlap screen. Failure candidate, not a confirmed cause.
-- `graphics.active-with-zero-idle`: the same repeated all-zero pattern, with unique GPU Active observations >=95% in every quiet interval. This is an investigative pattern even when the overlap screen is not met; GPU Active is not render utilization or RC6.
-- `software.virtualsmc-sequoia-perfpower`: records the pre-existing known-issue candidate using its existing matcher; no new service detection or rule thresholds. This rule needs the local normalized service detail and driver inventory, so it cannot be recreated from old filtered JSON alone.
+The program collects the measurements and presents them together, so patterns that are hard to see in raw command-line output become much easier to recognize.
 
-Quiet means <=5% logical capacity. Duplicate intervals are excluded. Invalid or missing package/graphics observations cannot substitute for zeros. Thresholds are provisional screening heuristics. A rule ID identifies a rule, never a machine; no personal identifiers or real captures are bundled. This is a small Python module, not yet a separately downloadable declarative rule format. Manual distribution of reviewed library revisions is a future milestone; no networking or automatic updates. No changes to the sampler, diagnosis labels, existing privacy filtering or schema version.
+## Visual Diagnostics
 
+The viewer presents captured data in expandable diagnostic sections:
 
-V0.7.7 adds a read-only Diagnostic priorities section to the A/B viewer, implemented in `viewer/Sources/Priorities.swift`. It derives investigation guidance from quiet interval evidence, without changing the Python classification or schema. It identifies either A or B as the side with repeated complete all-zero package observations, when the other has repeatable deep-idle observations. It requires at least two quiet intervals per side (CPU ≤5%); a missing or mixed quiet package row suppresses the contrast. A positive deep observation in any valid target interval also suppresses it. The first priority is to verify counter validity and obtain more idle evidence when fewer than two target quiet zero intervals meet the ≥70% C7 overlap screen. A graphics contrast requires unique observations for every selected quiet interval on each side (≥95% versus ≤5% GPU Active); no qualifying contrast is not exoneration. XCPM differences are exact snapshot observations, not decoded restrictions. These are screening heuristics, not verified failure signatures; the viewer never changes the engine status, suggests configuration changes automatically or identifies hardware identity. Compare under matched conditions. No real captures are bundled.
+| Section | What you get |
+|---|---|
+| **CPU & Package Idle** | Package C2/C3/C6/C7/C8/C9/C10 residency, C6-or-deeper residency, per-core C7, core C7 overlap lower bound, CPU activity, estimated package power, per-interval measurements |
+| **Workload** | Total / kernel / remaining task CPU, interrupt & package-idle wakeup attribution, selected workload categories |
+| **Graphics** | GPU Active, GPU DC6, per-interval graphics behavior |
+| **PCIe Interrupt Activity** | A multi-line graph of Wi-Fi, Graphics, NVMe, and USB interrupt activity over the capture, each plotted independently on one shared IRQ/s scale, with detailed controller rows below the graph |
+| **Platform & Battery** | Selected platform observations and an on-demand battery snapshot |
 
-V0.7.6 extends the existing comparison with engine-supplied workload and mapped interrupt means. `viewer/Sources/Evidence.swift` is a Foundation-only presentation model; no diagnostic rules, hardware queries, networking, privacy-filtering changes or schema changes are introduced. The Python engine differs from V0.7.5 only in version metadata and documentation. Existing schema-1 exports remain readable.
+Known Wi-Fi hardware includes Intel AX210/AX1675-family and supported Broadcom BCM43xx-family controllers. Interrupt activity is an observation of device activity — not a measurement of device wattage, and not by itself proof of causation.
 
-- Workload comparison: all-task, kernel and other-task CPU rates plus attributed interrupt and package-idle wakeups. Coverage and method are taken from the engine; no new averages are inferred.
-- PCIe interrupt comparison: A/B means when listed, paired by the exported category label, never by vector number across hosts. Unmatched labels remain n/a; repeated labels or vectors within a capture are ambiguous and not combined. Labels do not establish hardware identity or causation.
-- Comparison context: shows known differences and missing OS, CPU, topology, mode and battery snapshot power-source metadata. Matching metadata does not establish identical machines, workload or power conditions. The optional battery snapshot is separate from the sampling intervals. Reference retention is intentional and explicitly documented on-screen; load failures identify the selected slot.
-- Selected XCPM fields distinguish not collected, unknown collection status and missing observations. Exact values remain strings. Comparison metric rows match by title rather than array position, and derived measurements identify viewer provenance. New regression mutations exercise duplicate/ambiguous/orphan graphics rows and comparative evidence.
+## Capture Comparison
 
-At V0.7.6, drag-and-drop, hashes, new signatures, broader graphics measurements and live GUI collection remained deferred. No real capture is bundled.
+Any saved capture can be loaded as a reference. Comparison mode places the current capture beside the reference and compares package power, CPU activity, package C6+ residency, individual C-states, core C7, GPU activity, workload, PCIe interrupts, platform observations, and recorded diagnostic signatures.
 
-V0.7.5 adds read-only interval graphs and a two-capture comparison to the native viewer. The Python engine, schema 1, existing exports and signature rules are unchanged except for version metadata. No real-machine captures are bundled. New presentation logic lives in `viewer/Sources/Comparison.swift` and the graphical layout in `ComparisonView.swift`.
+- Older captures remain usable even when newer versions collect more
+- Missing measurements stay `n/a` — never treated as zero
+- A/B graphs share one scale, so differences are directly visible
 
-Open a JSON capture (A), then click **Compare…** and choose another JSON capture (B). Use **Replace Reference…** or **Clear Reference** to manage B. Open Capture changes A while retaining B. Both imports share the same read-only validation path. Compare package power, CPU activity, deep residency, core C7, graphics peaks and exact XCPM snapshots. Per-interval graphs show package C6+ and package power. Duplicate samples are excluded; a C6+ sum requires all five deep-state observations. New residency averages are duration-weighted where all contributing durations are valid, otherwise explicitly unweighted. Coverage is shown per measurement. Existing summary values and diagnostic labels are not recomputed. GPU peaks retain values above 100% as reported; missing data stays n/a. No inferred causality or new failure rules. Capture conditions may differ; compare like-for-like where practical.
+## Diagnostic Reports
 
-V0.7.4 changes the filename for menu option 6 only: `cstate_shareable_report_<UTC timestamp>.log`. Option 5 and CLI logs keep `cstate_report_<UTC timestamp>.log`; option J keeps `cstate_data_<UTC timestamp>.json`. Review files before sharing. At that release, engine and viewer release metadata were 0.7.4; schema 1 and report contents are unchanged apart from the version.
+C-State Analyzer can export a **self-contained HTML diagnostic report** in the same visual style as the app, with sections auto-expanded. The report is a single portable file — no external CSS, JavaScript, images, or internet connection — and can be printed or saved as PDF from any browser. It includes capture info, diagnostic status, graphs, per-interval measurements, workload/graphics/PCIe/platform/battery data, signatures, and A/B comparison data when a reference is loaded.
 
-V0.7.3 was a narrow maintenance update to V0.7.2. The Terminal engine and the independent SwiftUI viewer now share release version 0.7.3 and stable module directories `engine/` and `viewer/`. The engine still exports schema 1; previous captures remain readable. No new hardware measurements or diagnostic rules are introduced. Python 3.14 automatic help coloring is explicitly disabled, and the viewer shows CPU ms/s beside CPU percent, preserving the distinct units when normalization is unavailable. The viewer remains read-only with no live sampling.
+## Standard vs Advanced Diagnostics
 
-## Build and launch on macOS
+| | Standard | Advanced |
+|---|---|---|
+| Intervals | 3 × 10 s | 6 × 10 s |
+| Use | General idle-behavior checks | Deeper investigation & comparison |
+| Extras | — | PCIe interrupt mapping, platform snapshots |
 
-Requires macOS 13 or newer and Apple's Swift compiler/macOS SDK (Command Line Tools or Xcode). Build locally for the current architecture; no precompiled application is included. After extracting this folder to Downloads:
+Advanced captures are especially useful for intermittent activity or hardware/driver comparisons.
+
+## Diagnostic Philosophy
+
+The analyzer is intentionally conservative about its conclusions. It distinguishes **measured zero**, **missing information**, **observed correlation**, **diagnostic evidence**, and **possible causes** — and never claims a device caused a power-management problem just because its activity coincided. Its purpose is to shrink the search space. Thresholds are provisional screening heuristics, not verdicts.
+
+## Example Uses
+
+- Healthy vs. problematic idle behavior
+- Different Wi-Fi drivers on the same hardware
+- Driver revisions, macOS configurations, power-management changes
+- Before/after troubleshooting captures
+- Deep-idle vs. shallow-state systems
+
+One particularly useful test: keep hardware and OS constant, change a driver, and compare captures — changes in interrupt activity, package power, workload, and residency may otherwise go unnoticed.
+
+## Building the Viewer
+
+Built from source on macOS 13+ (Command Line Tools or Xcode required):
 
 ```sh
-cd ~/Downloads/cstate_analyzer_v0_7_9/viewer
-bash build_viewer.sh
-open "C-State Analyzer Viewer.app"
+./viewer/build_viewer.sh
+open "viewer/C-State Analyzer Viewer.app"
 ```
 
-If the compiler is missing, run `xcode-select --install` and complete the macOS installation prompt, then repeat the build. The build script compiles seven Swift source files, copies the production Python modules into the app bundle and ad-hoc signs the app locally. It does not install anything globally, access hardware, or require administrator privileges. An existing app at the destination is not overwritten; move it aside before rebuilding. No notarization or distribution signature is claimed.
+The build script compiles the Swift viewer, bundles the Python engine, and ad-hoc signs the app locally. Nothing is installed globally and no administrator privileges are needed. No precompiled binary is distributed — build it yourself.
 
-Click **Open Capture…** and select an existing schema-1 JSON file from V0.7.0 or later (or use one of the synthetic JSON fixtures under `viewer/Tests/Fixtures`). A failed import leaves the previous capture visible. Files are read on explicit request only, with an 8 MiB import limit. Saved-file import remains read-only. Only an explicit standard or advanced capture request launches the native sampler; Battery Information launches only the ordinary-user battery bridge. No network, polling, persistent service or modification of existing capture files is implemented. Save JSON explicitly creates a new file. Standard window behavior is supplied by SwiftUI/macOS.
-
-The overview displays the engine's supplied status, notes, power and CPU activity. Scroll horizontally to view the complete per-interval table. Expand Workload, Graphics, PCIe interrupts, Platform observations and Battery snapshot to inspect available data. The first prototype displays aggregate workload/IRQ means and selected platform details; it does not yet expose every per-interval advanced field or raw local process names. Missing values appear as `n/a`; zero remains a number. Exact platform policy integers remain strings. No diagnostic reclassification takes place in Swift.
-
-## Terminal edition
+**Terminal edition:**
 
 ```sh
-python3 -B ~/Downloads/cstate_analyzer_v0_7_9/engine/cstate_analyzer.py --interactive
+python3 -B engine/cstate_analyzer.py --interactive
 ```
 
-Use J to save structured data. Use 2 for advanced capture and 4 for an optional battery snapshot before J. Existing V0.7.0/0.7.1 files can be opened without another capture. `engine/DATA_INTERFACE.md` describes the schema.
+## Saved Data
 
-## Tests and limitations
+Captures are saved as **JSON** and can be reopened or used as comparison references later. The JSON schema is deliberately separate from the viewer, so captures stay useful as the interface evolves. HTML reports are exported separately.
 
-- Build 88: combined PCIe IRQ graph (Wi-Fi, Graphics, NVMe, USB) integrated above the existing PCIe details; standalone Wi-Fi graph removed. Viewer-only presentation change; engine capture behavior unchanged. Synthetic graph-role tests cover Wi-Fi/graphics/NVMe/USB role resolution and ambiguous USB exclusion. 119 Python tests and all four Foundation fixtures passed; SwiftUI source parsing, shell syntax and plist validation passed in the development environment. Native macOS compilation/rendering remains the final check.
-- build 91: replaces the generic macOS About item with a native About C-State Analyzer panel describing the utility and crediting BringBackPhysicalMedia / Maddog860. No capture, comparison, graph or engine behavior changed.
-- Build 87: Ventura SwiftUI compatibility fix groups the analysis sections to remain below the older ViewBuilder direct-child limit; Broadcom/IRQ behavior is unchanged. 119 Python tests passed. The Foundation decoder/comparison harness passed all four bundled synthetic fixtures, including Broadcom/AX210 known-Wi-Fi role comparison and per-interval IRQ decoding. SwiftUI source parsing, shell syntax and plist validation passed in the development environment. Native macOS compilation/rendering, live Broadcom MSI attribution and live A/B Wi-Fi graph appearance still require Mac validation. No real captures bundled.
+## Platform Notes
 
-- Build 85: 118 Python tests passed on CPython 3.13.5/Linux. The Foundation decoder/comparison harness passed all four bundled fixtures with new interval-graph-point coverage for duplicate exclusion, missing C6+ components and preserved package-power values. SwiftUI source parsing, build-shell syntax and Info.plist validation passed in the Linux development environment. Native macOS SwiftUI compilation/rendering and the new A/B graph appearance still require a Mac build. No real captures bundled.
+Designed around **Intel macOS** power-management behavior. Testing has focused on Intel systems running recent macOS versions, including those with third-party/modified drivers. Available telemetry varies by machine, driver, and macOS release. Some observations are post-capture snapshots and are labeled as such — not interval-synchronized.
 
-- Build 84: 118 Python tests passed unchanged. Foundation decoder/export harness passed on Linux using four bundled synthetic fixtures and two real exports, including byte-identical export, reload, attached battery export, full-payload comparison, unknown-field preservation, private file permissions, existing-file/symlink refusal and missing-directory failure. Swift syntax, shell syntax and plist checks passed. Native macOS SwiftUI compilation and Save panel behavior require live testing. No real captures bundled.
+## Privacy
 
-- Build 83: 118 Python tests and Foundation decoder harness (four bundled fixtures and two real exports) passed, including exact saved-content duplicate detection and missing/nonidentical content checks. Swift source parsing, shell syntax and plist parsing passed. Native macOS SwiftUI compilation, duplicate-reference preservation in the UI and standalone battery button/scrolling require live validation. No real captures bundled.
+The analyzer collects only what's relevant to power/subsystem diagnostics — not a general system inventory. Output intentionally avoids personally identifying information (no raw process lists, PIDs, registry dumps, or identifiers), saved files are owner-only (`0600`) and never overwrite existing files. Reports are designed to be shareable during troubleshooting, but **review files before publishing them publicly**.
 
-- Build 82: 118 Python regression tests passed, including four new battery bridge tests for filtered output, partial data, total unavailability and invalid host/arguments. Foundation decoder harness passed with four bundled synthetic fixtures and two real exports, including battery-only decoding and preservation of the original capture. Swift syntax, shell syntax and plist checks passed. Native macOS SwiftUI compilation, button enablement, scrolling and live battery collection remain to be validated. Real captures are not bundled.
+## Development, Technical References & Acknowledgments
 
-- Build 81: 114 Python tests passed, including four new bridge tests covering the advanced native command, advanced JSON and snapshot routing, incomplete or duplicate advanced captures, and rejected modes/root execution. Foundation decoder harness passed for four synthetic fixtures and two real exports, with mode/count/duplicate rejection checks for both live paths. Swift source syntax, build shell syntax and plist checks passed. No macOS SDK or live Intel hardware in this environment; native build and live advanced authorization/snapshot validation remain pending.
+Developed with AI assistance alongside human-directed research, hardware testing, and iterative refinement. Technical foundations include Apple's native diagnostic utilities and IOKit, Intel processor documentation (C-states, RAPL, power management), ACPI/PCIe specifications (ASPM), Python (stdlib-only engine), and Swift/SwiftUI (native viewer).
 
-- Build 80: 110 Python tests passed (seven new mocked bridge tests); Foundation decoding, live-result validation, and existing comparisons passed for four synthetic fixtures and two real exports. Foundation live process code type-checked on Linux; SwiftUI syntax and build shell syntax checked. Native macOS build, authentication prompt, live data delivery, cancellation behavior and resource usage are not verified here.
+- **119 automated Python tests** cover parsing, malformed/incomplete data, privacy filtering, comparison logic, and safe report handling
+- Sentry was used externally during development only — not bundled, not required
+- Independent AI-assisted source review covered privilege boundaries, diagnostic accuracy, privacy, and error handling
 
-- Viewer build 79: 103 Python tests passed; Foundation decoder/evidence tests passed for all four synthetic fixtures and one additional real 0.7.7 export. New checks cover missing snapshots, external power connected/disconnected, charging, telemetry errors, missing/invalid timing, overlapping time and independent A/B display. The existing numeric comparison in the test harness allows eight ULPs instead of four after a five-ULP difference between Foundation parsers was observed on the real export; runtime calculations and decoding are unchanged. Swift syntax and shell syntax checks passed; native macOS UI build/render remains unverified.
+## Project Status
 
-- V0.7.8: 103 Python tests passed (96 existing and seven library tests). Foundation decoder tests passed for four bundled synthetic fixtures, three existing real exports, three temporary offline replays of their filtered interval data with recorded library findings, and two synthetic engine-generated V0.7.8 exports. The two healthy real captures matched `idle.deep-observed`; the earlier AX210 standard capture matched only `graphics.active-with-zero-idle` (zero intervals meet the C7 overlap screen). The high-overlap failure and legacy VirtualSMC candidate are regression-tested, not newly live-validated. Swift syntax and shell syntax checks passed. Native SwiftUI type checking, rendering and live sampling still require macOS testing. Historical real captures and temporary replay files are not included.
+An experimental diagnostic project for research, troubleshooting, and learning — already capable of useful repeatable measurements, but more hardware/driver testing is encouraged. Bug reports, unusual captures, and validation results are welcome.
 
-- V0.7.7: 96 Python tests passed on Linux. Foundation decoder and priority regression tests passed with four synthetic fixtures and three previously supplied real JSON captures. Known-answer mutations cover reversed A/B orientation, healthy/healthy, all-zero/all-zero, insufficient C7 overlap, duplicate rows, missing or invalid package states, workload and mixed evidence, missing/ambiguous graphics, exact XCPM differences, and a nonpersistent GPU contrast. A separate live-data pair check (using saved captures, not hardware queries) confirmed stronger idle evidence requested for the earlier AX210 standard capture, graphics telemetry flagged, platform evidence requested, and no idle-discrepancy finding when comparing the two healthy BCM captures. The actual advanced failure-candidate JSON shown in the earlier screenshot is not available here. Swift syntax parsing and shell syntax passed. Native macOS SwiftUI type checking and interaction testing remain pending.
+> C-State Analyzer is not a replacement for macOS power-management tools. It exists to bring several useful signals together so they're easier to see, compare, and reason about.
 
-- V0.7.6: 96 Python regression tests and the Foundation decoder harness passed on Linux (four bundled synthetic captures and two previously supplied real captures). Evidence comparison mutations cover mismatched metadata, ambiguous and unmatched IRQ labels/vectors, not-collected versus missing values, zero, exact XCPM strings and duplicate/orphan graphics samples. SwiftUI syntax parsing passed; native macOS compilation, appearance and interactions of this revision remain unverified. The real advanced failure-candidate JSON shown in the V0.7.5 screenshot was not available for this test run; the real healthy advanced and earlier standard captures were used instead.
+---
 
-- V0.7.5: Python engine behavior is unchanged. Decoder regression tests also cover comparison calculation, incomplete C6+ components, duplicate exclusion, true zero, duration weighting and fallback, GPU peaks and wrong-type JSON. Native SwiftUI type checking, rendering and user interactions require macOS validation; only Foundation compilation and Swift syntax parsing are available in the Linux development environment.
+<details>
+<summary><b>Full version history (V0.7.9 and earlier)</b></summary>
 
-- V0.7.4: 96 Python regression tests passed on CPython 3.13.5/Linux, including a new interactive export naming, content, permissions and collision test. Native macOS validation remains separate.
+### V0.7.9 — diagnostic signature library (build 91)
 
-- V0.7.3: 95 Python tests passed under CPython 3.13.5 on Linux/POSIX, including the 91 original tests. The Python 3.14-specific constructor branch is tested by mocking version and constructor; actual CPython 3.14 runtime behavior still needs validation. Intended minimum is Python 3.8; not all versions have been tested. Run `cd engine; python3 -B -m unittest discover -q`.
-- V0.7.3: the four bundled synthetic fixtures passed the Foundation decoder tests on Swift 6.2.1/Linux, with additional nested-key, raw CPU-rate and empty-interval checks. SwiftUI syntax and packaging checks passed, but no macOS SDK is available here. Native build and live capture validation remain pending.
-- Previously reported V0.7.2 testing:
-- The shared Foundation decoder compiled with Swift 6.2.1 on Linux in Swift 5 language mode. Four synthetic fixtures and two real exports (standard V0.7.0, advanced V0.7.1) passed decoder checks, including null versus zero, duplicate index rejection, unsupported schema rejection, malformed JSON, additive keys, supplied metrics and exact latency strings. Comparisons allow up to four ULPs between Foundation JSON parsers. Only synthetic fixtures are bundled.
-- The SwiftUI source passed Swift syntax parsing, the shell script passed `bash -n`, and the plist parsed successfully. The macOS SDK is not available in the development environment, so SwiftUI type checking, native compilation, launching, rendering, and resource usage remain unverified. Report any compiler errors in full.
-- To rerun the decoder tests on macOS or Linux with Swift installed: `cd viewer; bash test_decoder.sh`. Optional additional JSON file paths may be appended to the command.
+Adds **Save Diagnostic Report…**: a self-contained HTML export mirroring the expanded viewer layout, with inline graphs and loaded A/B comparison data. The standalone Wi-Fi IRQ graph is replaced by a four-role graph (Wi-Fi, Graphics, NVMe, USB) in the PCIe section; each role has its own keyed color, missing samples remain gaps, and ambiguous controller mappings are never silently combined. Advanced platform diagnostics add one bounded, post-capture `AirPort_BrcmNIC` IORegistry snapshot exporting only allowlisted Broadcom fields (PCI ID, driver, power state, CapabilityFlags, TruePowerOff) — no MAC, firmware, or raw registry data. Schema stays 1 via an additive optional `platform.broadcom_wifi` object.
 
-## Next validation
+### Signature library (V0.7.8, revision 1)
 
-Build and open the native viewer on macOS with existing schema-1 exports, then run the interactive Terminal engine. Record OS build, Python and Swift versions and whether rendering/capture succeed. Privileged sampler cancellation still requires live verification. Preserve real, sanitized output-format regression fixtures for each tested OS; no new per-OS fixtures are claimed in this release. Live sampler cancellation, GUI report export and additional comparison graphs remain future revisions.
+Four bundled rules: `idle.deep-observed`, `idle.zero-high-overlap`, `graphics.active-with-zero-idle`, `software.virtualsmc-sequoia-perfpower`. Rule IDs identify rules, not machines; thresholds are provisional screens.
+
+### Earlier highlights
+
+- **V0.7.8** — Save JSON… (byte-identical export, `0600`, refuses overwrite), on-demand GUI battery info, standard/advanced GUI capture via fixed authorized `powermetrics` sampler
+- **V0.7.7** — read-only Diagnostic Priorities section in the A/B viewer
+- **V0.7.6** — workload & PCIe interrupt comparison means
+- **V0.7.5** — per-interval graphs + two-capture comparison in the native viewer
+- **V0.7.4** — distinct shareable-report filename
+- **V0.7.3** — shared engine/viewer version, stable `engine/` and `viewer/` layout
+- **V0.7.0–0.7.2** — schema-1 JSON export, interactive Terminal menu, signature rules
+
+See the repository commit history for the complete build-by-build notes.
+
+</details>
