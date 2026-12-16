@@ -12,8 +12,22 @@
 
 **Developed by BringBackPhysicalMedia / Maddog860** with the assistance of multiple AI systems.
 
+## Download
+
+**[⬇️ C-State Analyzer v0.8.0 for macOS (Intel) — precompiled release](https://github.com/maddog860/C-State-Analyzer/releases/download/v0.8.0/CState_Analyzer_V0_8_0.release.zip)** — unzip and open `C-State Analyzer Viewer.app` (macOS 13+).
+
+More info and all releases: **[github.com/maddog860/C-State-Analyzer/releases](https://github.com/maddog860/C-State-Analyzer/releases)**
+
+## What's new in v0.8.0
+
+- **Ventura C-state fix** — on macOS 13, partial package C-state sets are now exported instead of showing all `n/a`
+- **GUI bridge update** — GUI captures include an `nvme_trace` diagnostic field to investigate NVMe interrupt plots on Sequoia (plain IRQ counts/rates only, no sensitive data)
+- Version 0.8.0
+
 ## Contents
 
+- [Download](#download)
+- [What's new in v0.8.0](#whats-new-in-v080)
 - [What It Does](#what-it-does)
 - [Visual Diagnostics](#visual-diagnostics)
 - [Capture Comparison](#capture-comparison)
@@ -97,7 +111,7 @@ One particularly useful test: keep hardware and OS constant, change a driver, an
 
 ## Building the Viewer
 
-Built from source on macOS 13+ (Command Line Tools or Xcode required):
+Prefer to build from source? Requires macOS 13+ (Command Line Tools or Xcode):
 
 ```sh
 ./viewer/build_viewer.sh
@@ -141,7 +155,10 @@ An experimental diagnostic project for research, troubleshooting, and learning �
 ---
 
 <details>
-<summary><b>Full version history (V0.7.9 and earlier)</b></summary>
+<summary><b>Full version history (V0.8.0 and earlier)</b></summary>
+
+### V0.8.0
+Ventura (macOS 13) partial package C-state export fix; GUI bridge adds `nvme_trace` diagnostic field for Sequoia NVMe plot investigation; version 0.8.0.
 
 ### V0.7.9 — diagnostic signature library (build 91)
 
