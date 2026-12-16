@@ -14,9 +14,9 @@
 
 ## Download
 
-**[⬇️ C-State Analyzer v0.7.9 for macOS (Intel) — precompiled release](https://github.com/maddog860/C-State-Analyzer/releases/download/C-State-Analyzer/CState_Analyzer_V0_7_9.release.zip)** — unzip and open `C-State Analyzer Viewer.app` (macOS 13+).
+**[⬇️ C-State Analyzer v0.8.0 for macOS (Intel) — precompiled release](https://github.com/maddog860/C-State-Analyzer/releases/download/v0.8.0/CState_Analyzer_V0_8_0.release.zip)** — unzip and open `C-State Analyzer Viewer.app` (macOS 13+).
 
-More info and all releases: **[github.com/maddog860/C-State-Analyzer/releases](https://github.com/maddog860/C-State-Analyzer/releases/tag/C-State-Analyzer)**
+More info and all releases: **[github.com/maddog860/C-State-Analyzer/releases](https://github.com/maddog860/C-State-Analyzer/releases)**
 
 ## What's new in v0.8.0
 
