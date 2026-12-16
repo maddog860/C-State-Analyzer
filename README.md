@@ -12,8 +12,15 @@
 
 **Developed by BringBackPhysicalMedia / Maddog860** with the assistance of multiple AI systems.
 
+## Download
+
+**[⬇️ C-State Analyzer v0.7.9 for macOS (Intel) — precompiled release](https://github.com/maddog860/C-State-Analyzer/releases/download/C-State-Analyzer/CState_Analyzer_V0_7_9.release.zip)** — unzip and open `C-State Analyzer Viewer.app` (macOS 13+).
+
+More info and all releases: **[github.com/maddog860/C-State-Analyzer/releases](https://github.com/maddog860/C-State-Analyzer/releases/tag/C-State-Analyzer)**
+
 ## Contents
 
+- [Download](#download)
 - [What It Does](#what-it-does)
 - [Visual Diagnostics](#visual-diagnostics)
 - [Capture Comparison](#capture-comparison)
@@ -97,7 +104,7 @@ One particularly useful test: keep hardware and OS constant, change a driver, an
 
 ## Building the Viewer
 
-Built from source on macOS 13+ (Command Line Tools or Xcode required):
+Prefer to build from source? Requires macOS 13+ (Command Line Tools or Xcode):
 
 ```sh
 ./viewer/build_viewer.sh
