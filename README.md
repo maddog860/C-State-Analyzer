@@ -111,7 +111,3 @@ Use J to save structured data. Use 2 for advanced capture and 4 for an optional 
 ## Next validation
 
 Build and open the native viewer on macOS with existing schema-1 exports, then run the interactive Terminal engine. Record OS build, Python and Swift versions and whether rendering/capture succeed. Privileged sampler cancellation still requires live verification. Preserve real, sanitized output-format regression fixtures for each tested OS; no new per-OS fixtures are claimed in this release. Live sampler cancellation, GUI report export and additional comparison graphs remain future revisions.
-=======
-# C-State-Analyzer
-C-State Analyzer is a macOS diagnostic utility designed to help identify the hardware, driver, and workload activity associated with poor CPU package idle behavior and elevated power consumption.
->>>>>>> 6230b471e6ab12adae82ae59e45e8f802f1bee5a

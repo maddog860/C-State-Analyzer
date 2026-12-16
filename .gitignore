@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 cstate_diagnostic_report_*.html
+
+# Built viewer app (rebuild with viewer/build_viewer.sh)
+viewer/C-State Analyzer Viewer.app/
