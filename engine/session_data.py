@@ -13,10 +13,25 @@ from version import VERSION
 SCHEMA_VERSION = 1
 
 
+def is_ventura(info):
+    return (info.get('version') or '').split('.', 1)[0] == '13'
+
+
+def package_residency(row, sample, ventura):
+    """Complete package sets export as before; on Ventura, partial sets stay visible (missing = null)."""
+    if row['pkg'] is not None:
+        return {f'c{k}': row['pkg'].get(k) for k in sorted(PACKAGE_STATES)}
+    if ventura and not sample['duplicate'] and set(sample['packages']) == {0}:
+        states = sample['packages'][0]['states']
+        return {f'c{k}': states.get(k) for k in sorted(PACKAGE_STATES)}
+    return {f'c{k}': None for k in sorted(PACKAGE_STATES)}
+
+
 def summary_data(c):
     """One source of summary values for the Terminal and future GUI."""
     rows = rows_for(c['samples'], c['physical'], c['logical'])
     info = c['info']
+    ventura = is_ventura(info)
     status, notes = assess(rows, info.get('version', ''),
                            c['platform'].get('Selected loaded sensor/graphics drivers', {}))
     power, method = mean_pairs([(s['power'], s['seconds']) for s in c['samples']
@@ -42,8 +57,7 @@ def summary_data(c):
              if r['cpu'] is not None and c['logical'] and r['screen'] != 'capacity inconsistent' else None,
              'cpu_screen': r['screen'], 'mean_core_c7_percent': r['core'],
              'core_c7_overlap_lower_bound_percent': r['bound'],
-             'package_residency_percent': {f'c{k}': r['pkg'].get(k) if r['pkg'] is not None else None
-                                           for k in sorted(PACKAGE_STATES)},
+             'package_residency_percent': package_residency(r, s, ventura),
              'package_power_w': s['power'] if not s['duplicate'] and s['packages'] else None,
              'duplicate': s['duplicate']}
             for r, s in zip(rows, c['samples'])],
