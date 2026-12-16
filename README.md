@@ -3,181 +3,129 @@
 **A visual macOS diagnostic utility for investigating CPU package idle behavior, power consumption, and subsystem activity on Intel systems.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-macOS-lightgrey.svg)](https://www.apple.com/macos/)
-[![Engine](https://img.shields.io/badge/engine-Python%203.8%2B%20(stdlib%20only)-blue.svg)](https://www.python.org/)
-[![Viewer](https://img.shields.io/badge/viewer-Swift%2F%20SwiftUI-blue.svg)](https://developer.apple.com/swiftui/)
-[![Tests](https://img.shields.io/badge/tests-119%20passing-brightgreen.svg)](#development-technical-references--acknowledgments)
+[![Platform](https://img.shields.io/badge/platform-macOS%2013%2B-lightgrey.svg)](https://www.apple.com/macos/)
+[![Tests](https://img.shields.io/badge/tests-120%20passing-brightgreen.svg)](#development-technical-references--acknowledgments)
 
-> C-State Analyzer brings together CPU C-state residency, package power, workload activity, graphics behavior, PCIe interrupts, storage, USB, Wi-Fi, battery information, and platform observations into a single diagnostic capture. Rather than trying to guess what is causing poor idle behavior, it helps make the relationships visible. Save a healthy capture as a reference and compare it against another run to see what changed when a system stops reaching deep package C-states or starts consuming more power at idle.
+> C-State Analyzer brings together CPU C-state residency, package power, workload activity, graphics behavior, PCIe interrupts, storage, USB, Wi-Fi, battery information, and platform observations into a single diagnostic capture. Rather than guessing at causes, it makes the relationships visible — save a healthy capture as a reference and compare any later run against it.
 
 **Developed by BringBackPhysicalMedia / Maddog860** with the assistance of multiple AI systems.
 
-## Download
+## ⬇️ Download
 
-**[⬇️ C-State Analyzer v0.8.0 for macOS (Intel) — precompiled release](https://github.com/maddog860/C-State-Analyzer/releases/download/v0.8.0/CState_Analyzer_V0_8_0.release.zip)** — unzip and open `C-State Analyzer Viewer.app` (macOS 13+).
+**[Download C-State Analyzer v0.8.0 for macOS (Intel)](https://github.com/maddog860/C-State-Analyzer/releases/download/v0.8.0/CState_Analyzer_V0_8_0.release.zip)**
 
-More info and all releases: **[github.com/maddog860/C-State-Analyzer/releases](https://github.com/maddog860/C-State-Analyzer/releases)**
+Unzip, then open `C-State Analyzer Viewer.app`. macOS 13 or newer, Intel Mac. The app is ad-hoc signed locally; if Gatekeeper complains, right-click → Open.
+
+<details>
+<summary><b>Build from source instead</b></summary>
+
+Requires Apple Command Line Tools or Xcode:
+
+```sh
+git clone https://github.com/maddog860/C-State-Analyzer.git
+cd C-State-Analyzer
+./viewer/build_viewer.sh
+open "viewer/C-State Analyzer Viewer.app"
+```
+
+Terminal edition: `python3 -B engine/cstate_analyzer.py --interactive`
+
+</details>
 
 ## What's new in v0.8.0
 
-- **Ventura C-state fix** — on macOS 13, partial package C-state sets are now exported instead of showing all `n/a`
-- **GUI bridge update** — GUI captures include an `nvme_trace` diagnostic field to investigate NVMe interrupt plots on Sequoia (plain IRQ counts/rates only, no sensitive data)
-- Version 0.8.0
-
-## Contents
-
-- [Download](#download)
-- [What's new in v0.8.0](#whats-new-in-v080)
-- [What It Does](#what-it-does)
-- [Visual Diagnostics](#visual-diagnostics)
-- [Capture Comparison](#capture-comparison)
-- [Diagnostic Reports](#diagnostic-reports)
-- [Standard vs Advanced Diagnostics](#standard-vs-advanced-diagnostics)
-- [Diagnostic Philosophy](#diagnostic-philosophy)
-- [Example Uses](#example-uses)
-- [Building the Viewer](#building-the-viewer)
-- [Saved Data](#saved-data)
-- [Platform Notes](#platform-notes)
-- [Privacy](#privacy)
-- [Development, Technical References & Acknowledgments](#development-technical-references--acknowledgments)
-- [Project Status](#project-status)
-- [Full Version History](#full-version-history)
+- **Ventura fix** — on macOS 13, partial package C-state sets are exported instead of showing all `n/a`
+- **GUI bridge update** — GUI captures include an `nvme_trace` diagnostic field to investigate NVMe interrupt plots on Sequoia (plain IRQ counts/rates only)
+- Version 0.8.0, build 92
 
 ---
 
 ## What It Does
 
-C-State Analyzer is designed to answer questions such as:
+Answers questions like:
 
 - Is the CPU actually reaching deep package idle states?
-- Does package power fall when CPU workload becomes quiet?
-- Are the CPU cores idle while the package remains stuck in a shallow state?
-- Is graphics activity increasing at the same time package power rises?
-- Is Wi-Fi, NVMe, USB, or another PCIe device generating unusually high interrupt activity?
+- Does package power fall when workload goes quiet?
+- Are cores idle while the package stays in a shallow state?
+- Is Wi-Fi, NVMe, USB, or graphics generating unusually high interrupt activity?
 - Did a driver or hardware change alter idle behavior?
 - How does a problematic capture compare with a known-good baseline?
 
-The program collects the measurements and presents them together, so patterns that are hard to see in raw command-line output become much easier to recognize.
-
 ## Visual Diagnostics
-
-The viewer presents captured data in expandable diagnostic sections:
 
 | Section | What you get |
 |---|---|
-| **CPU & Package Idle** | Package C2/C3/C6/C7/C8/C9/C10 residency, C6-or-deeper residency, per-core C7, core C7 overlap lower bound, CPU activity, estimated package power, per-interval measurements |
-| **Workload** | Total / kernel / remaining task CPU, interrupt & package-idle wakeup attribution, selected workload categories |
-| **Graphics** | GPU Active, GPU DC6, per-interval graphics behavior |
-| **PCIe Interrupt Activity** | A multi-line graph of Wi-Fi, Graphics, NVMe, and USB interrupt activity over the capture, each plotted independently on one shared IRQ/s scale, with detailed controller rows below the graph |
-| **Platform & Battery** | Selected platform observations and an on-demand battery snapshot |
+| **CPU & Package Idle** | Package C2–C10 residency, C6+ residency, per-core C7, C7 overlap lower bound, CPU activity, package power, per-interval data |
+| **Workload** | Total / kernel / remaining task CPU, interrupt & package-idle wakeup attribution |
+| **Graphics** | GPU Active, GPU DC6, per-interval behavior |
+| **PCIe Interrupts** | Multi-line graph of Wi-Fi / Graphics / NVMe / USB on one shared IRQ/s scale, controller detail below |
+| **Platform & Battery** | Selected platform observations, on-demand battery snapshot |
 
-Known Wi-Fi hardware includes Intel AX210/AX1675-family and supported Broadcom BCM43xx-family controllers. Interrupt activity is an observation of device activity — not a measurement of device wattage, and not by itself proof of causation.
+Interrupt activity is an observation of device activity — not device wattage, and not by itself proof of causation.
 
 ## Capture Comparison
 
-Any saved capture can be loaded as a reference. Comparison mode places the current capture beside the reference and compares package power, CPU activity, package C6+ residency, individual C-states, core C7, GPU activity, workload, PCIe interrupts, platform observations, and recorded diagnostic signatures.
-
-- Older captures remain usable even when newer versions collect more
-- Missing measurements stay `n/a` — never treated as zero
-- A/B graphs share one scale, so differences are directly visible
+Load any saved capture as a reference and compare side-by-side: package power, CPU activity, C6+ residency, C-states, core C7, GPU, workload, PCIe interrupts, platform data, and diagnostic signatures. Older captures stay usable; missing measurements remain `n/a`, never zero.
 
 ## Diagnostic Reports
 
-C-State Analyzer can export a **self-contained HTML diagnostic report** in the same visual style as the app, with sections auto-expanded. The report is a single portable file — no external CSS, JavaScript, images, or internet connection — and can be printed or saved as PDF from any browser. It includes capture info, diagnostic status, graphs, per-interval measurements, workload/graphics/PCIe/platform/battery data, signatures, and A/B comparison data when a reference is loaded.
+One-click **self-contained HTML report** — same visual style as the app, single portable file, no external assets, prints/PDF-ready. Includes graphs, per-interval data, signatures, and A/B comparison when a reference is loaded.
 
-## Standard vs Advanced Diagnostics
+## Standard vs Advanced
 
 | | Standard | Advanced |
 |---|---|---|
 | Intervals | 3 × 10 s | 6 × 10 s |
-| Use | General idle-behavior checks | Deeper investigation & comparison |
-| Extras | — | PCIe interrupt mapping, platform snapshots |
-
-Advanced captures are especially useful for intermittent activity or hardware/driver comparisons.
+| Use | General idle checks | Deep investigation & comparison |
+| Extras | — | PCIe mapping, platform snapshots |
 
 ## Diagnostic Philosophy
 
-The analyzer is intentionally conservative about its conclusions. It distinguishes **measured zero**, **missing information**, **observed correlation**, **diagnostic evidence**, and **possible causes** — and never claims a device caused a power-management problem just because its activity coincided. Its purpose is to shrink the search space. Thresholds are provisional screening heuristics, not verdicts.
+Conservative by design: it distinguishes **measured zero**, **missing information**, **correlation**, **evidence**, and **possible causes** — and never claims a device caused a problem just because its activity coincided. Thresholds are screening heuristics, not verdicts.
 
 ## Example Uses
 
-- Healthy vs. problematic idle behavior
-- Different Wi-Fi drivers on the same hardware
-- Driver revisions, macOS configurations, power-management changes
-- Before/after troubleshooting captures
-- Deep-idle vs. shallow-state systems
-
-One particularly useful test: keep hardware and OS constant, change a driver, and compare captures — changes in interrupt activity, package power, workload, and residency may otherwise go unnoticed.
-
-## Building the Viewer
-
-Prefer to build from source? Requires macOS 13+ (Command Line Tools or Xcode):
-
-```sh
-./viewer/build_viewer.sh
-open "viewer/C-State Analyzer Viewer.app"
-```
-
-The build script compiles the Swift viewer, bundles the Python engine, and ad-hoc signs the app locally. Nothing is installed globally and no administrator privileges are needed. No precompiled binary is distributed — build it yourself.
-
-**Terminal edition:**
-
-```sh
-python3 -B engine/cstate_analyzer.py --interactive
-```
+Healthy vs. problematic idle • different Wi-Fi drivers on the same hardware • driver revisions • macOS configs • before/after troubleshooting. Keep hardware and OS constant, change one driver, compare captures.
 
 ## Saved Data
 
-Captures are saved as **JSON** and can be reopened or used as comparison references later. The JSON schema is deliberately separate from the viewer, so captures stay useful as the interface evolves. HTML reports are exported separately.
+Captures save as **JSON** and reopen later as comparison references; the schema is separate from the viewer so old captures keep working. HTML reports export separately.
 
 ## Platform Notes
 
-Designed around **Intel macOS** power-management behavior. Testing has focused on Intel systems running recent macOS versions, including those with third-party/modified drivers. Available telemetry varies by machine, driver, and macOS release. Some observations are post-capture snapshots and are labeled as such — not interval-synchronized.
+Built around **Intel macOS** power management; tested mainly on recent macOS with stock and modified drivers. Telemetry varies by machine, driver, and OS release. Some observations are post-capture snapshots and are labeled as such.
 
 ## Privacy
 
-The analyzer collects only what's relevant to power/subsystem diagnostics — not a general system inventory. Output intentionally avoids personally identifying information (no raw process lists, PIDs, registry dumps, or identifiers), saved files are owner-only (`0600`) and never overwrite existing files. Reports are designed to be shareable during troubleshooting, but **review files before publishing them publicly**.
+Collects only what's relevant to power/subsystem diagnostics — no process lists, PIDs, registry dumps, or identifiers. Saved files are owner-only (`0600`) and never overwrite. **Review reports before publishing them publicly.**
 
 ## Development, Technical References & Acknowledgments
 
-Developed with AI assistance alongside human-directed research, hardware testing, and iterative refinement. Technical foundations include Apple's native diagnostic utilities and IOKit, Intel processor documentation (C-states, RAPL, power management), ACPI/PCIe specifications (ASPM), Python (stdlib-only engine), and Swift/SwiftUI (native viewer).
-
-- **119 automated Python tests** cover parsing, malformed/incomplete data, privacy filtering, comparison logic, and safe report handling
-- Sentry was used externally during development only — not bundled, not required
-- Independent AI-assisted source review covered privilege boundaries, diagnostic accuracy, privacy, and error handling
+Stdlib-only Python engine, native Swift/SwiftUI viewer, built on Apple diagnostic utilities/IOKit, Intel processor docs, and ACPI/PCIe specs. 120 automated engine tests cover parsing, malformed data, privacy filtering, comparison logic, and safe report handling. Sentry was used externally during development only — not bundled. Independent AI-assisted source review covered privilege boundaries, diagnostic accuracy, privacy, and error handling.
 
 ## Project Status
 
-An experimental diagnostic project for research, troubleshooting, and learning — already capable of useful repeatable measurements, but more hardware/driver testing is encouraged. Bug reports, unusual captures, and validation results are welcome.
+Experimental research/troubleshooting tool — useful repeatable measurements already, more hardware and driver testing encouraged. Bug reports, unusual captures, and validation results welcome.
 
-> C-State Analyzer is not a replacement for macOS power-management tools. It exists to bring several useful signals together so they're easier to see, compare, and reason about.
+> Not a replacement for macOS power tools — it brings several useful signals together so they're easier to see, compare, and reason about.
 
 ---
 
 <details>
 <summary><b>Full version history (V0.8.0 and earlier)</b></summary>
 
-### V0.8.0
-Ventura (macOS 13) partial package C-state export fix; GUI bridge adds `nvme_trace` diagnostic field for Sequoia NVMe plot investigation; version 0.8.0.
+### V0.8.0 (build 92)
+Ventura (macOS 13) partial package C-state export fix; GUI bridge adds `nvme_trace` diagnostic field for Sequoia NVMe plot investigation.
 
-### V0.7.9 — diagnostic signature library (build 91)
+### V0.7.9 (build 91)
+**Save Diagnostic Report…** HTML export with inline graphs and A/B data; combined four-role PCIe activity graph (Wi-Fi/Graphics/NVMe/USB); bounded allowlisted Broadcom Wi-Fi IORegistry snapshot; schema stays 1 via additive `platform.broadcom_wifi`.
 
-Adds **Save Diagnostic Report…**: a self-contained HTML export mirroring the expanded viewer layout, with inline graphs and loaded A/B comparison data. The standalone Wi-Fi IRQ graph is replaced by a four-role graph (Wi-Fi, Graphics, NVMe, USB) in the PCIe section; each role has its own keyed color, missing samples remain gaps, and ambiguous controller mappings are never silently combined. Advanced platform diagnostics add one bounded, post-capture `AirPort_BrcmNIC` IORegistry snapshot exporting only allowlisted Broadcom fields (PCI ID, driver, power state, CapabilityFlags, TruePowerOff) — no MAC, firmware, or raw registry data. Schema stays 1 via an additive optional `platform.broadcom_wifi` object.
-
-### Signature library (V0.7.8, revision 1)
-
-Four bundled rules: `idle.deep-observed`, `idle.zero-high-overlap`, `graphics.active-with-zero-idle`, `software.virtualsmc-sequoia-perfpower`. Rule IDs identify rules, not machines; thresholds are provisional screens.
+### Signature library (V0.7.8 rev 1)
+`idle.deep-observed` · `idle.zero-high-overlap` · `graphics.active-with-zero-idle` · `software.virtualsmc-sequoia-perfpower` — rule IDs identify rules, not machines.
 
 ### Earlier highlights
+V0.7.8: Save JSON, GUI battery info, GUI captures · V0.7.7: A/B diagnostic priorities · V0.7.6: workload/IRQ comparison · V0.7.5: graphs + A/B viewer · V0.7.0–0.7.4: schema-1 JSON, Terminal UI, signature rules.
 
-- **V0.7.8** — Save JSON… (byte-identical export, `0600`, refuses overwrite), on-demand GUI battery info, standard/advanced GUI capture via fixed authorized `powermetrics` sampler
-- **V0.7.7** — read-only Diagnostic Priorities section in the A/B viewer
-- **V0.7.6** — workload & PCIe interrupt comparison means
-- **V0.7.5** — per-interval graphs + two-capture comparison in the native viewer
-- **V0.7.4** — distinct shareable-report filename
-- **V0.7.3** — shared engine/viewer version, stable `engine/` and `viewer/` layout
-- **V0.7.0–0.7.2** — schema-1 JSON export, interactive Terminal menu, signature rules
-
-See the repository commit history for the complete build-by-build notes.
+See commit history for full build-by-build notes.
 
 </details>
