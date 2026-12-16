@@ -1,0 +1,4 @@
+.DS_Store
+__pycache__/
+*.pyc
+cstate_diagnostic_report_*.html
