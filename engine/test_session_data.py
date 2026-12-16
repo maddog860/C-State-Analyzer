@@ -56,6 +56,22 @@ class SessionDataTests(unittest.TestCase):
         self.assertIsNone(d['package_power_w'])
         self.assertIsNone(d['mean_core_c7_percent'])
 
+    def test_ventura_exports_partial_package_states_only_on_ventura(self):
+        partial = PACKAGE.replace(' C8: 0.00% C9: 0.00% C10: 0.00%', '')
+        text = HEADER + POWER + partial + CORES
+        c = session(text)
+        c['info']['version'] = '13.7.1'
+        d = summary_data(c)['intervals'][0]
+        self.assertEqual(d['package_residency_percent']['c6'], 0.0)
+        self.assertIsNone(d['package_residency_percent']['c8'])
+        self.assertIsNone(d['package_residency_percent']['c10'])
+        for version in ('14.5', '15.7.9'):
+            c2 = session(text)
+            c2['info']['version'] = version
+            d2 = summary_data(c2)['intervals'][0]
+            self.assertIsNone(d2['package_residency_percent']['c6'])
+            self.assertTrue(all(v is None for v in d2['package_residency_percent'].values()))
+
     def test_no_topology(self):
         c = session(); c['physical'] = None; c['logical'] = None
         d = summary_data(c)
