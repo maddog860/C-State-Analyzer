@@ -121,6 +121,52 @@ def native_sample(argv):
             pass
 
 
+
+trace_blocks = []
+
+def traced_sample(argv):
+    value = native_sample(argv)
+    trace_blocks[:] = value[0].split('*** Sampled system activity')[1:]
+    return value
+
+def traced_export(result):
+    import re
+    from telemetry import IRQ
+
+    payload = json.loads(structured_text(result))
+    trace = []
+
+    for vector, (node, label) in result['mapping'].items():
+        if label != 'Non-volatile memory controller':
+            continue
+
+        series = next((s for s in payload['interrupts']['series']
+                       if s['vector'] == vector), {})
+
+        for i, sample in enumerate(result['samples'], 1):
+            block = trace_blocks[i-1] if i <= len(trace_blocks) else ""
+            rows = [line for line in block.splitlines()
+                    if re.search(rf'\bVector\s+0x0*{vector:x}\b',
+                                 line, re.I)]
+
+            matches = [m for line in rows
+                       if (m := IRQ.search(line)) and int(m[1], 16) == vector]
+
+            trace.append({
+                'interval': i,
+                'raw_vector_rows': len(rows),
+                'recognized_rows': len(matches),
+                'native_rates': [float(m[3]) for m in matches if m[2] == node],
+                'parsed_rate': sample['irq'].get((vector, node)),
+                'exported_rate': next(
+                    (v['irq_per_s'] for v in series.get('intervals', [])
+                     if v['index'] == i), None)
+            })
+
+    payload['nvme_trace'] = trace
+    return json.dumps(payload, indent=2, allow_nan=False) + '\n'
+
+
 def main():
     if sys.argv[1:] not in ([], ['standard'], ['advanced'], ['battery']) or not intel_macos() or os.geteuid() == 0:
         return 2
@@ -129,11 +175,11 @@ def main():
     advanced = sys.argv[1:] == ['advanced']
     expected = 6 if advanced else 3
     try:
-        result = capture(advanced=advanced, sampler=native_sample)
+        result = capture(advanced=advanced, sampler=traced_sample)
         # Reject incomplete GUI captures rather than replacing a previous result.
         if len(result['samples']) != expected or any(s['duplicate'] or not s['header'] or not s['packages'] for s in result['samples']):
             return 4
-        sys.stdout.write(structured_text(result))
+        sys.stdout.write(traced_export(result))
         return 0
     except subprocess.CalledProcessError:
         return 3
