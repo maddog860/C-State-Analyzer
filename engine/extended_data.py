@@ -102,11 +102,24 @@ def interrupt_data(c):
     valid = [s for s in c['samples'] if not s['duplicate']]
     mapping = c['mapping'] if c['advanced'] else {}
     series = []
+    reconciled_notes = []
     for vector,(node,label) in sorted(mapping.items()):
         if label not in IRQ_LABELS: continue
         values = [{'index': i, 'irq_per_s': s['irq'].get((vector,node)) if not s['duplicate'] else None}
                   for i,s in enumerate(c['samples'],1)]
+        # Keep the legacy measured-only mean and maximum unchanged.
         pairs = [(v['irq_per_s'],s['seconds']) for v,s in zip(values,c['samples']) if v['irq_per_s'] is not None]
+        reconciled = []
+        if label == 'Non-volatile memory controller':
+            for v,s in zip(values,c['samples']):
+                if (v['irq_per_s'] is None and not s['duplicate'] and
+                        (vector,node) in s.get('irq_reconciled_zero', ())):
+                    v['irq_per_s'] = 0.0
+                    v['provenance'] = 'summary_reconciled_zero'
+                    reconciled.append(v['index'])
+        if reconciled:
+            reconciled_notes.append(f'NVMe vector {vector}: summary-reconciled zeros at intervals ' +
+                                    ', '.join(map(str,reconciled)) + '. Means use listed measurements only.')
         if pairs:
             series.append({'vector': vector, 'label': label, 'intervals': values,
                            'mean_when_listed': average(pairs), 'max_interval_average_per_s': max(v for v,_ in pairs)})
@@ -116,7 +129,7 @@ def interrupt_data(c):
     elif not re.fullmatch(r'Single MSI controller: \d+ unique vectors; \d+ ambiguous vectors excluded\.|Unsupported controller layout: \d+ base, \d+ count, \d+ name properties; expected one of each\.|Invalid controller range\.|Registry query failed: (?:OSError|ValueError|CalledProcessError|TimeoutExpired|FileNotFoundError|PermissionError|SubprocessError)', status):
         status = 'Mapping status unavailable.'
     return {'requested': c['advanced'], 'mapping_status': status, 'valid_intervals': len(valid),
-            'series': series, 'notes': ['Missing interrupt observations are not zero.', 'Registry matches are not causal evidence.']}
+            'series': series, 'notes': ['Unresolved interrupt observations are not zero.', 'Registry matches are not causal evidence.'] + reconciled_notes}
 
 
 def graphics_data(c):

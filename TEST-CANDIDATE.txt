@@ -1,0 +1,36 @@
+C-State Analyzer 0.8.0 - NVMe graph test candidate (not a release)
+
+This source-only copy is based on the previously audited 0.8.0 release.
+It does not contain a compiled app, raw captures, or new privileged scripts.
+
+Scope:
+- Advanced mode requests the existing powermetrics final usage summary.
+- The final summary is excluded from interval parsing and diagnostic tracing.
+- Only missing observations for a uniquely mapped NVMe vector are eligible.
+- Six valid interval tables, complete CPU coverage, matching durations and
+  unambiguous integer counts are required. The reported count must reconcile.
+- A resolved graph point is 0 with provenance summary_reconciled_zero.
+  If evidence is insufficient, leave null. Do not change measured-only means,
+  maximums, raw trace or unrelated controller series.
+- The viewer and HTML graph legends identify summary-reconciled intervals.
+- The summary may be calculated from the same samples, not an independent
+  kernel counter; this is a reconciliation rather than a direct observation.
+
+Testing on macOS (in this extracted directory):
+  cd engine
+  python3 -B -m unittest discover -q
+  cd ../viewer
+  bash test_decoder.sh
+  bash build_viewer.sh
+  open "C-State Analyzer Viewer.app"
+
+Use Advanced Diagnostics and save its JSON if the NVMe graph has gaps.
+Compare an old capture to a new capture; verify an exported HTML report too.
+Old files must remain unchanged. Check Ventura/Sonoma before any release.
+
+Validation before delivery:
+  127 Python tests passed in the Linux workspace, including simulated GUI
+  capture and guarded-summary regression tests. Real Sequoia interrupt-only
+  text replay produced exactly one marked zero, at interval six.
+  Swift source/decoder test changes have not been compiled or run here.
+  The complete native sampler command still requires a macOS test.

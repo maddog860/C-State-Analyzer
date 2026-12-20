@@ -76,7 +76,7 @@ Known Wi-Fi hardware includes Intel AX210/AX1675-family and supported Broadcom B
 Any saved capture can be loaded as a reference. Comparison mode places the current capture beside the reference and compares package power, CPU activity, package C6+ residency, individual C-states, core C7, GPU activity, workload, PCIe interrupts, platform observations, and recorded diagnostic signatures.
 
 - Older captures remain usable even when newer versions collect more
-- Missing measurements stay `n/a` — never treated as zero
+- Unresolved measurements stay `n/a`. Advanced NVMe activity graphs can identify summary-reconciled zeros; listed-only means remain unchanged.
 - A/B graphs share one scale, so differences are directly visible
 
 ## Diagnostic Reports
@@ -113,7 +113,7 @@ Prefer the precompiled release above; to build from source, macOS 13+ with Comma
 
 ```sh
 ./viewer/build_viewer.sh
-open \"viewer/C-State Analyzer Viewer.app\"
+open "viewer/C-State Analyzer Viewer.app"
 ```
 
 The build script compiles the Swift viewer, bundles the Python engine, and ad-hoc signs the app locally. Nothing is installed globally and no administrator privileges are needed.

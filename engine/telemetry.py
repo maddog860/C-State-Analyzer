@@ -1,6 +1,7 @@
 """Parse powermetrics text; retain missing data and validate residency totals."""
 import re
 import math
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 
 NUMBER = r'([0-9]+(?:\.[0-9]+)?)'
 STATES = re.compile(r'\bC(\d+):\s*' + NUMBER + '%')
@@ -33,6 +34,8 @@ def new_sample():
 
 
 def parse_samples(text):
+    # A final summary is not another interval (nor part of the last sample).
+    text = text.split("\n*** Summary system activity", 1)[0]
     samples = []
     sample = new_sample()
     has_headers = '*** Sampled system activity' in text
@@ -105,3 +108,114 @@ def mean_pairs(pairs):
     if all(t is not None and t > 0 for _, t in pairs):
         return sum(v*t for v,t in pairs) / sum(t for _,t in pairs), 'time-weighted'
     return sum(v for v,_ in pairs) / len(pairs), 'unweighted (duration missing)'
+
+
+# Native text prints milliseconds and IRQ/s to two decimal places on the
+# verified Intel build. Only accept an integer count if rounding both printed
+# quantities leaves exactly one possible nonnegative integer.
+def _rounded_irq_count(rate_text, ms_text):
+    if not all(re.fullmatch(r"[0-9]{1,12}\.[0-9]{2}", x)
+               for x in (rate_text, ms_text)):
+        return None
+    rate, ms = Decimal(rate_text), Decimal(ms_text)
+    half = Decimal("0.005")
+    if ms <= half:
+        return None
+    low = max(Decimal(0), rate-half) * (ms-half) / 1000
+    high = (rate+half) * (ms+half) / 1000
+    lo = int(low.to_integral_value(rounding=ROUND_CEILING))
+    hi = int(high.to_integral_value(rounding=ROUND_FLOOR))
+    return lo if lo == hi else None
+
+
+def _irq_table(block, logical):
+    # Require precisely one full native interrupt table, every expected CPU,
+    # and no malformed rows. Fail closed on other OS output layouts.
+    lines = block.splitlines()
+    header = ELAPSED.search(lines[0]) if lines else None
+    if not header or not re.fullmatch(r"[0-9]{1,12}\.[0-9]{2}", header[1]):
+        return None
+    headings = [i for i, line in enumerate(lines)
+                if re.fullmatch(r"\*{4}\s+Interrupt distribution\s+\*{4}", line.strip())]
+    if len(headings) != 1:
+        return None
+    ms = header[1]
+    cpus, rows = set(), {}
+    cpu = None
+    for line in lines[headings[0]+1:]:
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("***"):
+            break
+        if (m := re.fullmatch(r"CPU ([0-9]{1,3}):", line)):
+            cpu = int(m[1])
+            if cpu in cpus:
+                return None
+            cpus.add(cpu)
+        elif cpu is not None and (m := IRQ.fullmatch(line)):
+            key = (cpu, int(m[1], 16), m[2])
+            if key in rows:
+                return None
+            rows[key] = m[3]
+        else:
+            return None
+    if cpus != set(range(logical)) or {key[0] for key in rows} != cpus:
+        return None
+    return ms, rows
+
+
+def reconcile_nvme_zeros(text, samples, mapping, expected, logical):
+    """Mark missing *NVMe* graph observations only when the native summary
+    reconciles to an exact integer total. Never alter parsed rates or make a
+    claim about counters independently of powermetrics.
+    """
+    if (expected != 6 or len(samples) != expected or
+            not isinstance(logical, int) or not 1 <= logical <= 512 or
+            any(s["duplicate"] or not s["header"] for s in samples)):
+        return
+    parts = text.split("\n*** Summary system activity")
+    if len(parts) != 2 or "*** Sampled system activity" in parts[1]:
+        return
+    blocks = parts[0].split("*** Sampled system activity")[1:]
+    if len(blocks) != expected:
+        return
+    tables = [_irq_table(b, logical) for b in [*blocks, parts[1]]]
+    if any(t is None for t in tables):
+        return
+    intervals, (summary_ms, summary_rows) = tables[:-1], tables[-1]
+    # The real summary includes a tiny boundary overhead (0.10 ms in the
+    # verified capture). Allow at most 10 ms over the full 60 s window.
+    # Each rate is still independently converted with its own duration.
+    if abs(sum(Decimal(ms) for ms, _ in intervals)-Decimal(summary_ms)) > Decimal("10"):
+        return
+    for vector, (node, label) in mapping.items():
+        if label != "Non-volatile memory controller":
+            continue
+        key = (vector, node)
+        missing = [i for i, sample in enumerate(samples) if key not in sample["irq"]]
+        if not missing or len(missing) == expected:
+            continue
+        counts = []
+        for i, (ms, rows) in enumerate(tables):
+            relevant = [(name, rate) for (_, v, name), rate in rows.items() if v == vector]
+            if any(name != node for name, _ in relevant):
+                break
+            if i < expected and relevant:
+                parsed = samples[i]["irq"].get(key)
+                if parsed is None or not math.isclose(parsed, sum(float(rate) for _, rate in relevant), rel_tol=1e-12, abs_tol=1e-12):
+                    break
+            values = [_rounded_irq_count(rate, ms) for _, rate in relevant]
+            if any(v is None for v in values):
+                break
+            counts.append(sum(values) if values else None)
+        if len(counts) != expected+1 or counts[-1] is None:
+            continue
+        if any((count is None) != (i in missing)
+               for i, count in enumerate(counts[:-1])):
+            continue
+        # Missing rows may be treated as zeros only if the sum of every
+        # observed count exhausts the final summary. Unresolved stays null.
+        if sum(c for c in counts[:-1] if c is not None) == counts[-1]:
+            for i in missing:
+                samples[i].setdefault("irq_reconciled_zero", set()).add(key)

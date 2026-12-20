@@ -122,7 +122,11 @@ struct EvidenceComparison {
                 return InterruptGraphRole(id: id, title: title, series: nil,
                     status: matches.isEmpty ? "Not mapped" : "Ambiguous; not combined")
             }
-            return InterruptGraphRole(id: id, title: title, series: match, status: match.label)
+            let reconciled = (match.intervals ?? []).filter {
+                $0.provenance == "summary_reconciled_zero" && $0.irq_per_s == 0
+            }.map { "#\($0.index)" }.joined(separator: ", ")
+            let detail = reconciled.isEmpty ? match.label : "Summary zeros: " + reconciled
+            return InterruptGraphRole(id: id, title: title, series: match, status: detail)
         }
     }
 

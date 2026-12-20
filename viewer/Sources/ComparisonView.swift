@@ -304,7 +304,7 @@ struct ComparisonView: View {
                 ForEach(evidence.interruptRows) { row in
                     evidenceRow(row)
                 }
-                Notes(lines: ["Graph lines: Wi-Fi, Graphics, NVMe and USB. A and B share one IRQ/s scale. Roles with ambiguous or multiple mappings are not combined; missing observations remain gaps, not zero.", "Detailed means below remain matched by exported controller label, not vector number or device identity. IRQ rates are activity attribution, not device watts or causal evidence."])
+                Notes(lines: ["Graph lines: Wi-Fi, Graphics, NVMe and USB. A and B share one IRQ/s scale. Roles with ambiguous or multiple mappings are not combined; unresolved observations remain gaps; summary-reconciled zeros are identified in the legend.", "Detailed means below remain matched by exported controller label, not vector number or device identity. IRQ rates are activity attribution, not device watts or causal evidence."])
             }
             SectionBox(title: "XCPM comparison", initiallyOpen: true) {
                 ForEach(policyKeys, id: \.self) { key in

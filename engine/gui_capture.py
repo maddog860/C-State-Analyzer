@@ -22,7 +22,7 @@ from session_data import structured_text
 STANDARD = ['/usr/bin/powermetrics','-i','10000','-n','3','-a','0','-s',
             'tasks,cpu_power,gpu_power,interrupts','-r','wakeups','--show-process-samp-norm']
 ADVANCED = ['/usr/bin/powermetrics','-i','10000','-n','6','-a','0','-s',
-            'tasks,cpu_power,gpu_power,interrupts','-r','wakeups','--show-process-samp-norm']
+            'tasks,cpu_power,gpu_power,interrupts','-r','wakeups','--show-process-samp-norm','--show-usage-summary']
 
 def native_sample(argv):
     if argv == STANDARD:
@@ -126,7 +126,7 @@ trace_blocks = []
 
 def traced_sample(argv):
     value = native_sample(argv)
-    trace_blocks[:] = value[0].split('*** Sampled system activity')[1:]
+    trace_blocks[:] = value[0].split('\n*** Summary system activity', 1)[0].split('*** Sampled system activity')[1:]
     return value
 
 def traced_export(result):

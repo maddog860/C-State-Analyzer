@@ -89,6 +89,16 @@ struct DecoderTests {
         precondition(graphRoles.first { $0.id == "wifi" }?.series?.label == "Broadcom BCM4360-family Wi-Fi")
         precondition(graphRoles.first { $0.id == "graphics" }?.series?.mean_when_listed.value == 3)
         precondition(graphRoles.first { $0.id == "nvme" }?.series?.mean_when_listed.value == 1.5)
+        precondition(graphRoles.first { $0.id == "nvme" }?.series?.intervals?.last?.provenance == nil)
+        var withSummary = left
+        var nvme = series("Non-volatile memory controller", 118, 1.5)
+        nvme["intervals"] = [["index": 1, "irq_per_s": 1.5] as [String: Any],
+                             ["index": 2, "irq_per_s": 0.0, "provenance": "summary_reconciled_zero"] as [String: Any]]
+        withSummary["interrupts"] = interrupts([nvme])
+        let reconciled = try load(withSummary)
+        let recoveredRole = EvidenceComparison.interruptGraphRoles(reconciled).first { $0.id == "nvme" }
+        precondition(recoveredRole?.series?.intervals?.last?.irq_per_s == 0)
+        precondition(recoveredRole?.status.contains("Summary zeros: #2") == true)
         precondition(graphRoles.first { $0.id == "usb" }?.series?.mean_when_listed.value == 0)
         precondition(EvidenceComparison.interruptGraphRoles(b).first { $0.id == "graphics" }?.status == "Not mapped")
         precondition(a.platform?.broadcom_wifi?.pci_id == "14e4:43a0")

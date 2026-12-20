@@ -1,0 +1,40 @@
+C-State Analyzer v0.8.0 (build 92) — Intel macOS 13+
+
+This package contains one C-State Analyzer Viewer.app and its matching
+source, from the public v0.8.0 tag (a7cf860f39ef6332819e46c7355ddb01f45bf798).
+The top-level README uses the newer documentation-only revision on main
+with a corrected shell command. Earlier captures, screenshots, duplicate
+app bundles, obsolete scripts, and Finder metadata are not included.
+
+Packaging:
+- All 18 app-bundled runtime Python modules are byte-identical to the
+  corresponding tagged engine files, including the Ventura package
+  residency fix and the NVMe diagnostic trace.
+- Both the engine and app report version 0.8.0; app build 92.
+- All tagged Swift source files were identical to the source supplied
+  with the existing Intel executable. That executable was retained
+  (not recompiled); the app was ad-hoc re-signed after updating its
+  resources and Info.plist. No signing credentials or external signing
+  tools are included.
+- Static SHA-256 checks verified every signed code page, resource hash,
+  Info.plist and resource seal. All 25 Mach-O sections are unchanged.
+- 120 Python regression tests passed using the bundled engine's exact
+  bytes, with the tagged tests copied alongside. A synthetic NVMe trace
+  check also passed.
+
+Before publishing:
+On an Intel Mac, open Terminal in this extracted directory and run:
+
+  /usr/bin/codesign --verify --deep --strict --verbose=2 "C-State Analyzer Viewer.app"
+
+Then open the app and run standard and advanced captures, including one
+on Ventura. Verify exported JSON reports analyzer_version 0.8.0, partial
+package C-states appear when available, and GUI captures include the
+nvme_trace field. Unavailable measurements must remain null.
+
+The package is ad-hoc signed, not Developer ID signed or notarized.
+Apple's native verification, SwiftUI runtime and live hardware capture
+could not be tested in the Linux packaging environment. Do not treat
+the static validation as proof of macOS launch/capture compatibility.
+If preferred, the included viewer/build_viewer.sh will compile and sign
+a fresh app on macOS; its output is under viewer/.

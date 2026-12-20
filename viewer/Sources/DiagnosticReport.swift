@@ -277,7 +277,7 @@ enum DiagnosticReport {
             let sc = max(0.01, max(r.left.value ?? 0, r.right.value ?? 0))
             s += "<h4>\(esc(r.title))</h4><div class=\"twocol\"><div class=\"colA\">\(compareBar("A", r.left, sc, "blue"))</div><div>\(compareBar("B", r.right, sc, "orange"))</div></div>"
         }
-        return section("PCIe interrupt comparison", s + notes(["Graph lines: Wi-Fi, Graphics, NVMe and USB. A and B share one IRQ/s scale. Roles with ambiguous or multiple mappings are not combined; missing observations remain gaps, not zero.", "Detailed means remain matched by exported controller label, not vector number or device identity. IRQ rates are activity attribution, not device watts or causal evidence."]))
+        return section("PCIe interrupt comparison", s + notes(["Graph lines: Wi-Fi, Graphics, NVMe and USB. A and B share one IRQ/s scale. Roles with ambiguous or multiple mappings are not combined; unresolved observations remain gaps; summary-reconciled zeros are identified in the legend.", "Detailed means remain matched by exported controller label, not vector number or device identity. IRQ rates are activity attribution, not device watts or causal evidence."]))
     }
 
     private static func xcpmComparison(_ a: Capture, _ b: Capture) -> String {
