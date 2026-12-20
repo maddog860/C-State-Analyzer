@@ -114,6 +114,7 @@ struct Interrupts: Decodable {
             let index: Int
             var id: Int { index }
             let irq_per_s: Double?
+            let provenance: String?
         }
         let vector: Int
         let label: String

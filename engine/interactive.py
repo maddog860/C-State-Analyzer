@@ -11,7 +11,7 @@ from version import VERSION
 from cli_options import build_parser
 from platform_info import intel_macos, physical_cores, logical_cpus
 from platform_diagnostics import query, report_platform
-from telemetry import parse_samples, mean_pairs
+from telemetry import parse_samples, mean_pairs, reconcile_nvme_zeros
 from session_data import summary_data, structured_text
 from signatures import rows_for, residency_table
 from report import report
@@ -44,6 +44,8 @@ def render(fn, *args):
 def capture(advanced=False, *, sampler=None):
     n = 6 if advanced else 3
     argv = ['/usr/bin/powermetrics','-i','10000','-n',str(n),'-a','0','-s','tasks,cpu_power,gpu_power,interrupts','-r','wakeups','--show-process-samp-norm']
+    if advanced:
+        argv.append('--show-usage-summary')
     info = host_info(); physical = physical_cores(); logical = logical_cpus()
     if physical and logical and logical < physical: logical = None
     if sampler is None:
@@ -63,6 +65,7 @@ def capture(advanced=False, *, sampler=None):
     if advanced:
         try: mapping,mapping_status = pci_mapping(read_ioreg(MSI),read_ioreg('IOPCIDevice'))
         except (OSError,ValueError,subprocess.SubprocessError) as e: mapping_status = 'Registry query failed: '+type(e).__name__
+        reconcile_nvme_zeros(raw, samples, mapping, n, logical)
         platform_text, platform = render(report_platform)
         platform = platform or {}
     return dict(samples=samples, physical=physical, logical=logical, info=info, start=start,end=end,
