@@ -6,7 +6,7 @@
 [![Platform](https://img.shields.io/badge/platform-macOS%2013%2B-lightgrey.svg)](https://www.apple.com/macos/)
 [![Engine](https://img.shields.io/badge/engine-Python%203.8%2B%20(stdlib%20only)-blue.svg)](https://www.python.org/)
 [![Viewer](https://img.shields.io/badge/viewer-Swift%2F%20SwiftUI-blue.svg)](https://developer.apple.com/swiftui/)
-[![Tests](https://img.shields.io/badge/tests-120%20passing-brightgreen.svg)](#development-technical-references--acknowledgments)
+[![Tests](https://img.shields.io/badge/tests-127%20passing-brightgreen.svg)](#development-technical-references--acknowledgments)
 
 > C-State Analyzer brings together CPU C-state residency, package power, workload activity, graphics behavior, PCIe interrupts, storage, USB, Wi-Fi, battery information, and platform observations into a single diagnostic capture. Rather than trying to guess what is causing poor idle behavior, it helps make the relationships visible. Save a healthy capture as a reference and compare it against another run to see what changed when a system stops reaching deep package C-states or starts consuming more power at idle.
 
@@ -14,18 +14,20 @@
 
 ## ⬇️ Download
 
-**[Download C-State Analyzer v0.8.0 for macOS (Intel) — precompiled release](https://github.com/maddog860/C-State-Analyzer/releases/download/C-State-Analyzer/CState_Analyzer_V0_8_0.release.zip)**
+**[Download C-State Analyzer v0.8.1 for macOS (Intel) — precompiled release](https://github.com/maddog860/C-State-Analyzer/releases/download/v0.8.1/CState_Analyzer_V0_8_1.release.zip)**
 
 Unzip, then open `C-State Analyzer Viewer.app`. macOS 13 or newer, Intel Mac. The app is ad-hoc signed locally; if Gatekeeper complains, right-click → Open. More releases: **[Releases page](https://github.com/maddog860/C-State-Analyzer/releases)**.
 
-## What's new in v0.8.0
+## What's new in v0.8.1
 
-- **Ventura fix** — on macOS 13, partial package C-state sets are exported instead of showing all `n/a`
-- **GUI bridge update** — GUI captures include an `nvme_trace` diagnostic field to investigate NVMe interrupt plots on Sequoia (plain IRQ counts/rates only, no sensitive data)
-- Version 0.8.0, build 92
+- **NVMe plot fix (Sequoia)** — NVMe interrupt plot lines no longer collapse at low activity; advanced captures reconcile per-interval IRQs against the native usage summary
+- **Version strings corrected** — About panel and reports now show 0.8.1 / build 93
+- **CI & repo protection** — `engine-tests` workflow runs the 127-test suite on every PR to `main`; branch protection and immutable release tags enabled
+- From v0.8.0: Ventura (macOS 13) partial package C-state export fix; `nvme_trace` diagnostic field in GUI captures
 
 ## Contents
 
+- [What's new in v0.8.1](#whats-new-in-v081)
 - [What It Does](#what-it-does)
 - [Visual Diagnostics](#visual-diagnostics)
 - [Capture Comparison](#capture-comparison)
@@ -140,7 +142,7 @@ The analyzer collects only what's relevant to power/subsystem diagnostics — no
 
 Developed with AI assistance alongside human-directed research, hardware testing, and iterative refinement. Technical foundations include Apple's native diagnostic utilities and IOKit, Intel processor documentation (C-states, RAPL, power management), ACPI/PCIe specifications (ASPM), Python (stdlib-only engine), and Swift/SwiftUI (native viewer).
 
-- **120 automated Python tests** cover parsing, malformed/incomplete data, privacy filtering, comparison logic, and safe report handling
+- **127 automated Python tests** (CI-enforced on every PR) cover parsing, malformed/incomplete data, privacy filtering, comparison logic, and safe report handling
 - Sentry was used externally during development only — not bundled, not required
 - Independent AI-assisted source review covered privilege boundaries, diagnostic accuracy, privacy, and error handling
 
@@ -153,7 +155,10 @@ An experimental diagnostic project for research, troubleshooting, and learning �
 ---
 
 <details>
-<summary><b>Full version history (V0.8.0 and earlier)</b></summary>
+<summary><b>Full version history (V0.8.1 and earlier)</b></summary>
+
+### V0.8.1 (build 93)
+NVMe interrupt plot fix for low activity on Sequoia (usage-summary reconciliation with provenance); version strings corrected; CI test workflow and branch/tag protection. 127 tests.
 
 ### V0.8.0 (build 92)
 
