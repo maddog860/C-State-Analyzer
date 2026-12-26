@@ -10,7 +10,7 @@ from report_log import save_report
 from cstate_analyzer import main
 from unittest.mock import patch
 from telemetry import parse_samples, overlap, complete_package, mean_pairs, parse_residency
-from pcie import pci_mapping, MSI
+from pcie import pci_mapping, MSI, WIFI_IDS
 from platform_info import physical_cores
 from types import SimpleNamespace
 
@@ -65,6 +65,38 @@ class Tests(unittest.TestCase):
             variant = broadcom.replace('<a0430000>', raw)
             m,_=pci_mapping(CONTROLLER,variant)
             self.assertEqual(m[0x72],('PXSX',label))
+    def test_expanded_wifi_mapping(self):
+        for (vendor, device), label in WIFI_IDS.items():
+            with self.subTest(vendor=hex(vendor), device=hex(device)):
+                fixture = DEVICE.replace('<86800000>', '<'+vendor.to_bytes(4, 'little').hex()+'>')
+                fixture = fixture.replace('<25270000>', '<'+device.to_bytes(4, 'little').hex()+'>')
+                mapping, _ = pci_mapping(CONTROLLER, fixture)
+                self.assertEqual(mapping[0x72], ('PXSX', label))
+                self.assertTrue(label.endswith(' Wi-Fi'))
+        # Independently pin the reported 8265 ID and representative new families.
+        for vendor, device, label in (
+            (0x8086, 0x24fd, 'Intel Wireless-AC 8265/8275-family Wi-Fi'),
+            (0x8086, 0x2723, 'Intel AX200/AX1650-family Wi-Fi'),
+            (0x8086, 0x095a, 'Intel Wireless 7265-family Wi-Fi'),
+            (0x8086, 0x02f0, 'Intel 400-series CNVi Wi-Fi'),
+            (0x14e4, 0x43b1, 'Broadcom BCM4352-family Wi-Fi'),
+        ):
+            self.assertEqual(WIFI_IDS[(vendor, device)], label)
+
+    def test_wifi_class_and_vendor_guards(self):
+        # Same device ID alone is not sufficient; only network class 0280
+        # plus a known vendor/device pair qualifies for the Wi-Fi role.
+        ac8265 = DEVICE.replace('<25270000>', '<fd240000>')
+        for fixture, expected in (
+            (ac8265.replace('<86800000>', '<e4140000>'), 'Other network controller'),
+            (ac8265.replace('<00800200>', '<00000200>'), 'Ethernet controller'),
+            (ac8265.replace('<fd240000>', '<ffff0000>'), 'Other network controller'),
+            (ac8265.replace('"vendor-id" = <86800000>', ''), 'Other network controller'),
+        ):
+            with self.subTest(expected=expected, fixture=fixture):
+                mapping, _ = pci_mapping(CONTROLLER, fixture)
+                self.assertEqual(mapping[0x72], ('PXSX', expected))
+
     def test_ambiguity(self):
         m,status=pci_mapping(CONTROLLER,DEVICE*2)
         self.assertFalse(m); self.assertIn('1 ambiguous',status)

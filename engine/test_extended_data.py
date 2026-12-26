@@ -76,6 +76,34 @@ class ExtendedTests(unittest.TestCase):
         self.assertEqual(d['graphics']['intervals'][0]['gpu_dc6_percent'],0.)
         self.assertIsNone(d['graphics']['intervals'][1]['gpu_active_percent'])
 
+    def test_8265_capture_preserves_measured_values_and_missing_intervals(self):
+        from pcie import pci_mapping
+        from test_analyzer import CONTROLLER, DEVICE
+        c = session(CAPTURE * 3)
+        c['advanced'] = True
+        fixture = DEVICE.replace('<25270000>', '<fd240000>').replace('PXSX', 'PRIVATE_NODE')
+        c['mapping'], c['mapping_status'] = pci_mapping(CONTROLLER, fixture)
+        c['samples'][0]['irq'] = {(0x72, 'PRIVATE_NODE'): 12.5}
+        c['samples'][1]['irq'] = {(0x72, 'PRIVATE_NODE'): 0.0}
+        c['samples'][2]['irq'] = {(0x72, 'OTHER_NODE'): 99.0}
+        for sample in c['samples']:
+            sample['seconds'] = 10
+        # Compare against the same observations as an unmapped generic network
+        # controller: only the label should change, never the numbers.
+        generic = copy.deepcopy(c)
+        generic['mapping'][0x72] = ('PRIVATE_NODE', 'Other network controller')
+        baseline = capture_data(generic)
+        text = structured_text(c)
+        self.assertNotIn('PRIVATE_NODE', text)
+        result = json.loads(text)
+        self.assertEqual(result['interrupts']['series'][0]['label'],
+                         'Intel Wireless-AC 8265/8275-family Wi-Fi')
+        series = result['interrupts']['series'][0]
+        self.assertEqual([i['irq_per_s'] for i in series['intervals']], [12.5, 0.0, None])
+        self.assertEqual(series['mean_when_listed']['value'], 6.25)
+        baseline['interrupts']['series'][0]['label'] = series['label']
+        self.assertEqual(result, baseline)
+
     def test_standard_fields_and_summary_unchanged(self):
         for c in (session(),session(HEALTHY*2),session(HEADER+POWER+PACKAGE+CORES)):
             d = capture_data(c)
